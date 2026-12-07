@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
@@ -262,9 +262,11 @@ export function ConfigPage() {
   // Page shortcuts: Mod+S saves pending changes, J/K (or arrows) walk the section list
   // (arrow keys are handled by the focused tablist itself).
   const saveShortcutRef = useRef<() => void>(() => {});
-  saveShortcutRef.current = () => {
-    if (!saveDisabled) void doc.handleSave();
-  };
+  useLayoutEffect(() => {
+    saveShortcutRef.current = () => {
+      if (!saveDisabled) void doc.handleSave();
+    };
+  });
   useEffect(() => {
     if (!isCurrentLayer) return;
     const onKeyDown = (event: KeyboardEvent) => {

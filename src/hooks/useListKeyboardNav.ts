@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { isEditableTarget, isPlainKey, type KeyLike } from '@/utils/keyboardShortcuts';
 
 export type ListNavAction =
@@ -51,7 +51,9 @@ export function useListKeyboardNav<T>({
   const rowRefs = useRef(new Map<string, HTMLElement>());
   const scrollOnChange = useRef(false);
   const latest = useRef({ items, getKey, onOpen, activeKey });
-  latest.current = { items, getKey, onOpen, activeKey };
+  useLayoutEffect(() => {
+    latest.current = { items, getKey, onOpen, activeKey };
+  });
 
   useEffect(() => {
     if (!enabled) return undefined;

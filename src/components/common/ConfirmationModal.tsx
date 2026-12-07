@@ -1,9 +1,28 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useNotificationStore } from '@/stores';
 import { isMacPlatform, isModKey, modKeyLabel } from '@/utils/keyboardShortcuts';
+
+async function runConfirm(
+  onConfirm: () => unknown,
+  actions: {
+    setConfirmationLoading: (loading: boolean) => void;
+    hideConfirmation: () => void;
+  }
+) {
+  try {
+    actions.setConfirmationLoading(true);
+    await onConfirm();
+    actions.hideConfirmation();
+  } catch (error) {
+    // The calling component reports specific errors.
+    console.error('Confirmation action failed:', error);
+  } finally {
+    actions.setConfirmationLoading(false);
+  }
+}
 
 export function ConfirmationModal() {
   const { t } = useTranslation();
@@ -12,7 +31,6 @@ export function ConfirmationModal() {
   const setConfirmationLoading = useNotificationStore((state) => state.setConfirmationLoading);
 
   const { isOpen, isLoading, options } = confirmation;
-  const confirmRef = useRef<() => void>(() => {});
 
   // Cmd/Ctrl+Enter confirms, as in Linear dialogs.
   useEffect(() => {
@@ -20,7 +38,10 @@ export function ConfirmationModal() {
     const handler = (event: KeyboardEvent) => {
       if (event.key !== 'Enter' || !isModKey(event, 'enter')) return;
       event.preventDefault();
-      confirmRef.current();
+      const state = useNotificationStore.getState();
+      const { isLoading: busy, options: current } = state.confirmation;
+      if (busy || !current) return;
+      void runConfirm(current.onConfirm, state);
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
@@ -40,23 +61,7 @@ export function ConfirmationModal() {
     variant = 'primary',
   } = options;
 
-  const handleConfirm = async () => {
-    try {
-      setConfirmationLoading(true);
-      await onConfirm();
-      hideConfirmation();
-    } catch (error) {
-      console.error('Confirmation action failed:', error);
-      // Optional: show error notification here if needed,
-      // but usually the calling component handles specific errors.
-    } finally {
-      setConfirmationLoading(false);
-    }
-  };
-
-  confirmRef.current = () => {
-    if (!isLoading) void handleConfirm();
-  };
+  const handleConfirm = () => runConfirm(onConfirm, { setConfirmationLoading, hideConfirmation });
 
   const handleCancel = () => {
     if (isLoading) {
