@@ -893,7 +893,7 @@ export function PluginStorePage() {
           </div>
         ) : null}
 
-        {metaItems.length > 0 || installTypeText || platformText ? (
+        {metaItems.length > 0 || installTypeText || platformText || entry.tags.length > 0 ? (
           <div className={styles.cardMeta}>
             {installTypeText ? (
               <span className={styles.metaItem}>
@@ -907,16 +907,15 @@ export function PluginStorePage() {
                 {index === 0 && versionText ? <strong>{item}</strong> : item}
               </span>
             ))}
-          </div>
-        ) : null}
-
-        {entry.tags.length > 0 ? (
-          <div className={styles.tagRow}>
-            {entry.tags.map((tag) => (
-              <span key={`${entryKey}-tag-${tag}`} className={styles.tag}>
-                {tag}
+            {entry.tags.length > 0 ? (
+              <span className={styles.tagRow}>
+                {entry.tags.map((tag) => (
+                  <span key={`${entryKey}-tag-${tag}`} className={styles.tag}>
+                    {tag}
+                  </span>
+                ))}
               </span>
-            ))}
+            ) : null}
           </div>
         ) : null}
 
@@ -924,6 +923,7 @@ export function PluginStorePage() {
           <div className={styles.cardActions}>
             {!entry.installed ? (
               <Button
+                variant="secondary"
                 size="sm"
                 onClick={() => handleInstall(entry)}
                 disabled={actionDisabled}

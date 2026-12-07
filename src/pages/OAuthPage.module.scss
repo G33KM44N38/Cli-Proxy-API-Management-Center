@@ -121,13 +121,18 @@
 }
 
 .tileName {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
+  max-width: 100%;
   min-width: 0;
   @include text-ellipsis;
 }
 
 .tileChip {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   display: inline-flex;
   align-items: center;
   height: 18px;
@@ -396,18 +401,33 @@
   }
 }
 
+/* All provider details live in one hairline-separated list; the selected row gets an accent edge. */
 .providerList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+  overflow: hidden;
 }
 
 .detailWrap {
   scroll-margin: 16px;
-  border-radius: var(--radius-lg);
-  transition: box-shadow 160ms ease-out;
+  transition: box-shadow 120ms ease-out;
+
+  & + & {
+    border-top: 1px solid var(--border-color);
+  }
+
+  > :global(.card) {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
 }
 
 .detailSelected {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--bg-tertiary) 50%, transparent);
 }

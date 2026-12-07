@@ -733,12 +733,17 @@ export function OAuthPage() {
                 >
                   {t('auth_login.kimi_sign_up_button')}
                 </Button>
-                <Button onClick={() => startAuth(provider.id)} loading={state.polling}>
+                <Button
+                  variant={provider.id === selectedProviderId ? 'primary' : 'secondary'}
+                  onClick={() => startAuth(provider.id)}
+                  loading={state.polling}
+                >
                   {loginButtonLabel}
                 </Button>
               </div>
             ) : (
               <Button
+                variant={provider.id === selectedProviderId ? 'primary' : 'secondary'}
                 onClick={() => startAuth(provider.id)}
                 loading={state.polling}
                 disabled={provider.id === 'devin' && Boolean(state.state)}
