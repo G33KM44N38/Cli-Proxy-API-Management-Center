@@ -598,7 +598,13 @@
   overflow-y: auto;
   scrollbar-gutter: stable;
 
-  &.content-logs,
+  &.content-logs {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+
   &.content-plugin-resource {
     overflow: hidden;
     scrollbar-gutter: auto;
@@ -620,6 +626,7 @@
     flex: 1 1 auto;
     max-width: none;
     min-height: 0;
+    padding: 70px clamp(20px, 3vw, 48px) 24px;
     overflow: hidden;
   }
 
@@ -630,13 +637,13 @@
     padding: 0;
     gap: 0;
     overflow: hidden;
-    background: #ffffff;
+    background: var(--bg-secondary);
 
     .page-transition,
     .page-transition__layer {
       height: 100%;
       gap: 0;
-      background: #ffffff;
+      background: var(--bg-secondary);
     }
   }
 }
@@ -714,5 +721,18 @@
 
   .main-content {
     padding: 20px 16px 32px;
+
+    &.main-content-plugin-resource {
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    &.main-content-logs {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
   }
 }

@@ -2,10 +2,6 @@ import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
-  /** Small line rendered right below the label (e.g. a sponsor link). */
-  labelExtra?: ReactNode;
-  /** Placeholder line above the label, keeping inputs aligned with sibling fields that use labelExtra. */
-  topExtra?: ReactNode;
   hint?: ReactNode;
   error?: string;
   rightElement?: ReactNode;
@@ -13,8 +9,6 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export function Input({
   label,
-  labelExtra,
-  topExtra,
   hint,
   error,
   rightElement,
@@ -31,9 +25,7 @@ export function Input({
 
   return (
     <div className="form-group">
-      {topExtra}
       {label && <label htmlFor={inputId}>{label}</label>}
-      {labelExtra}
       <div style={{ position: 'relative' }}>
         <input
           id={inputId}

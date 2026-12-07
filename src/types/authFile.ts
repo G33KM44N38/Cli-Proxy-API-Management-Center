@@ -13,6 +13,7 @@ export type AuthFileType =
   | 'claude'
   | 'codex'
   | 'devin'
+  | 'meta'
   | 'antigravity'
   | 'xai'
   | 'iflow'
@@ -54,6 +55,9 @@ export interface AuthFileItem {
   projectId?: string;
   size?: number;
   authIndex?: string | number | null;
+  /** Generic plugin quota capability advertised by CPA's auth-files API. */
+  supportsQuota?: boolean;
+  quotaProvider?: string;
   runtimeOnly?: boolean | string;
   disabled?: boolean;
   unavailable?: boolean;

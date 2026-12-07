@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { getAuthFileRefreshKey } from '@/features/authFiles/manualRefresh';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -44,6 +45,7 @@ export type AuthFileCardProps = {
   deleting: string | null;
   statusUpdating: Record<string, boolean>;
   manualRefreshing: Record<string, boolean>;
+  cooldownResetting: Record<string, boolean>;
   quotaFilterType: AuthFileQuotaFilter;
   statusBarCache: Map<string, AuthFileStatusBarData>;
   /** One-shot entrance delay for the first render; null/undefined disables it. */
@@ -51,6 +53,7 @@ export type AuthFileCardProps = {
   onShowModels: (file: AuthFileItem) => void;
   onDownload: (name: string) => void;
   onManualRefresh: (file: AuthFileItem) => void;
+  onCooldownReset: (file: AuthFileItem) => void;
   onOpenPrefixProxyEditor: (file: AuthFileItem) => void;
   onDelete: (name: string) => void;
   onToggleStatus: (file: AuthFileItem, enabled: boolean) => void;
@@ -69,12 +72,14 @@ export function AuthFileCard(props: AuthFileCardProps) {
     deleting,
     statusUpdating,
     manualRefreshing,
+    cooldownResetting,
     quotaFilterType,
     statusBarCache,
     entranceDelayMs,
     onShowModels,
     onDownload,
     onManualRefresh,
+    onCooldownReset,
     onOpenPrefixProxyEditor,
     onDelete,
     onToggleStatus,
@@ -87,7 +92,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const isAistudio = providerKey === 'aistudio';
   const showModelsButton = !isRuntimeOnly || isAistudio;
   const showManualRefreshButton = !isRuntimeOnly && supportsAuthFileManualRefresh(providerKey);
-  const isManualRefreshing = manualRefreshing[file.name] === true;
+  const isManualRefreshing = manualRefreshing[getAuthFileRefreshKey(file)] === true;
   const typeLabel = getTypeLabel(t, providerKey);
 
   const quotaType = resolveAuthFileQuotaType(file, quotaFilterType);
@@ -96,6 +101,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const successCount = file.successCount ?? 0;
   const failureCount = file.failureCount ?? 0;
   const authIndexKey = typeof file.authIndex === 'string' ? file.authIndex : null;
+  const isCooldownResetting = Boolean(authIndexKey && cooldownResetting[authIndexKey]);
   const statusData =
     (authIndexKey && statusBarCache.get(authIndexKey)) ||
     statusBarDataFromRecentRequests(file.recentRequests ?? []);
@@ -124,7 +130,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
     styles.row,
     compact ? styles.rowCompact : '',
     selected ? styles.rowSelected : '',
-    file.disabled ? styles.rowDisabled : '',
+    file.disabled === true ? styles.rowDisabled : '',
     mountEntranceDelayMs != null ? styles.rowEnter : '',
   ]
     .filter(Boolean)
@@ -217,7 +223,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
             </span>
           )}
           {weightValue !== undefined && (
-            <span className={styles.chip} title={t('auth_files.weight_hint')}>
+            <span className={styles.chip} title={t('auth_files.weight_tooltip')}>
               {t('auth_files.weight_display')} {weightValue}
             </span>
           )}
@@ -256,7 +262,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
                   disabled={
                     disableControls ||
                     file.disabled ||
-                    statusUpdating[file.name] === true ||
+                    statusUpdating[getAuthFileRefreshKey(file)] === true ||
                     isManualRefreshing
                   }
                 >
@@ -305,7 +311,11 @@ export function AuthFileCard(props: AuthFileCardProps) {
             <ToggleSwitch
               ariaLabel={t('auth_files.card_toggle', { name: file.name })}
               checked={!file.disabled}
-              disabled={disableControls || statusUpdating[file.name] === true || isManualRefreshing}
+              disabled={
+                disableControls ||
+                statusUpdating[getAuthFileRefreshKey(file)] === true ||
+                isManualRefreshing
+              }
               onChange={(value) => onToggleStatus(file, value)}
             />
           )}
@@ -320,7 +330,16 @@ export function AuthFileCard(props: AuthFileCardProps) {
               <span>{rawStatusMessage}</span>
             </div>
           )}
-          <AuthFileCooldownSection snapshot={file.cooldownSnapshot} />
+          <AuthFileCooldownSection
+            snapshot={file.cooldownSnapshot}
+            resetting={isCooldownResetting}
+            resetDisabled={
+              disableControls ||
+              statusUpdating[getAuthFileRefreshKey(file)] === true ||
+              isManualRefreshing
+            }
+            onReset={authIndexKey ? () => onCooldownReset(file) : undefined}
+          />
           {showQuotaLayout && quotaType && (
             <AuthFileQuotaSection
               file={file}

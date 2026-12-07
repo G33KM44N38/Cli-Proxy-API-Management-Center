@@ -62,14 +62,6 @@
 
 /* ---------- Block layout ---------- */
 
-.blockHeaderRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 .blockStack {
   display: flex;
   flex-direction: column;
@@ -83,9 +75,10 @@
   line-height: 1.4;
 }
 
+/* 列表的「添加」统一落在列表下方左侧：新条目会出现在这里。 */
 .actionRow {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .emptyState {
@@ -154,6 +147,128 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* ---------- API key list ---------- */
+
+/* Same skeleton as setting rows: title + hint on the left, primary action on the right;
+   entries are hairline-separated single rows, no nested cards. */
+.apiKeys {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.apiKeysHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.apiKeysCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.apiKeysTitle {
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.apiKeysHint {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.apiKeyList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apiKeyRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* Index / name / masked value align on the text baseline; the action group is centered. */
+  align-items: baseline;
+  gap: 14px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.apiKeyIndex {
+  min-width: 26px;
+  color: var(--text-tertiary);
+  font-family: $font-mono;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.apiKeyMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.apiKeyName {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apiKeyValue {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-family: $font-mono;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apiKeyActions {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Row actions are secondary: both themes use the secondary text color. Delete matches the
+   other actions and shows the danger color only on hover/focus. */
+.apiKeyRow .apiKeyActions :global(.btn.btn-ghost) {
+  color: var(--text-secondary);
+
+  &:focus-visible {
+    color: var(--text-primary);
+  }
+
+  &.apiKeyDelete:focus-visible {
+    background: var(--destructive-10);
+    color: var(--error-color);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apiKeyRow .apiKeyActions :global(.btn.btn-ghost):hover {
+    color: var(--text-primary);
+  }
+
+  .apiKeyRow .apiKeyActions :global(.btn.btn-ghost).apiKeyDelete:hover {
+    background: var(--destructive-10);
+    color: var(--error-color);
+  }
 }
 
 /* ---------- API key modal ---------- */
@@ -433,12 +548,10 @@
     padding: 12px;
   }
 
-  .blockHeaderRow,
   .ruleCardHeader {
     align-items: stretch;
   }
 
-  .blockHeaderRow :global(.btn),
   .ruleCardHeader :global(.btn),
   .actionRow :global(.btn),
   .stringListRow :global(.btn) {
@@ -452,6 +565,26 @@
 
   .stringListRow {
     align-items: stretch;
+  }
+
+  .apiKeysHeader {
+    flex-wrap: wrap;
+  }
+
+  .apiKeyRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 4px;
+  }
+
+  .apiKeyMeta {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* 换行后操作组与名称左对齐：抵消 ghost 按钮自身的水平内边距。 */
+  .apiKeyActions {
+    grid-column: 2;
+    margin-left: -10px;
   }
 }
 

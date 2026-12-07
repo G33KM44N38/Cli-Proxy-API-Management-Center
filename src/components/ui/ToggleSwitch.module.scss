@@ -31,7 +31,17 @@
   box-shadow: inset 0 0 0 1px var(--border-primary);
   border-radius: $radius-full;
   position: relative;
-  transition: background $transition-fast;
+  transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+}
+
+/* 隐藏的原生 checkbox 仍是焦点载体：键盘聚焦时把焦点环画到轨道上。 */
+.root input:focus-visible + .track {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.disabled .track {
+  opacity: 0.5;
 }
 
 .thumb {
@@ -73,4 +83,11 @@
   color: var(--text-primary);
   font-size: var(--font-size-base);
   font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb {
+    transition: none;
+  }
 }
