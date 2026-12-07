@@ -95,7 +95,7 @@
   gap: 2px;
   flex-shrink: 0;
   background: var(--bg-quinary);
-  transition: width 180ms var(--ease-out-strong);
+  transition: width 160ms var(--ease-out-strong);
 
   &.collapsed {
     width: var(--sidebar-collapsed-width);
@@ -673,7 +673,7 @@
     height: auto;
     transform: translateX(-100%);
     border-right: 1px solid var(--border-color);
-    transition: transform 200ms var(--ease-out-strong);
+    transition: transform 160ms var(--ease-out-strong);
 
     &.open {
       transform: translateX(0);

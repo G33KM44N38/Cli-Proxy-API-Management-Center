@@ -205,6 +205,21 @@
   scroll-margin-top: calc(var(--header-height, 64px) + 16px);
 }
 
+/* Consecutive collapsible groups join into one hairline-separated list. */
+.fieldAnchor:has(> details) + .fieldAnchor:has(> details) {
+  margin-top: -15px;
+
+  > details {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+.fieldAnchor:has(> details):has(+ .fieldAnchor > details) > details {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 /* Legacy wide flag; every field is a full-width row now. */
 .fieldAnchorWide {
   grid-column: auto;
@@ -243,7 +258,7 @@
   font-weight: 600;
   text-decoration: none;
   vertical-align: baseline;
-  transition: background-color 0.15s ease;
+  transition: background-color 120ms ease-out;
 
   &:hover {
     background: var(--bg-hover);

@@ -78,13 +78,6 @@
 
 .savePill :global(.shortcut-keys) {
   margin-left: 2px;
-  opacity: 0.75;
-}
-
-.savePill :global(kbd) {
-  background: color-mix(in srgb, #fff 18%, transparent);
-  border-color: transparent;
-  color: inherit;
 }
 
 @include mobile {

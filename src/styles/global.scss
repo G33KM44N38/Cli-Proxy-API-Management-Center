@@ -71,3 +71,20 @@ kbd,
     background: var(--border-hover);
   }
 }
+
+/* Reduced motion: collapse every transition and entrance animation app-wide.
+   Looping indicators (spinners) keep running so progress stays visible. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  *:not([class*='spin']):not([class*='Spin']):not([class*='skeleton']):not([class*='Skeleton']) {
+    animation-iteration-count: 1 !important;
+    animation-duration: 0.01ms !important;
+  }
+}

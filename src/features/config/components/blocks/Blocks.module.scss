@@ -38,11 +38,11 @@
   border: 0;
   background: none;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   line-height: 1;
   cursor: pointer;
   opacity: 0.58;
-  transition: opacity var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+  transition: opacity var(--dur-hover, 120ms) var(--ease-out-strong, ease-out);
 
   &:hover {
     opacity: 1;
@@ -77,9 +77,9 @@
 }
 
 .blockLabel {
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -91,22 +91,39 @@
 .emptyState {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 16px;
-  color: var(--text-secondary);
+  padding: 12px;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-base);
   text-align: center;
   background: transparent;
 }
 
-/* ---------- Rule cards ---------- */
+/* ---------- Rule rows ----------
+   Consecutive rules join into one bordered list separated by hairlines (no floating cards). */
 
-.ruleCard {
+.ruleCard,
+.storeAuthRule {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   padding: 12px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--bg-secondary) 64%, transparent);
+  background: var(--bg-primary);
+}
+
+.ruleCard + .ruleCard,
+.storeAuthRule + .storeAuthRule {
+  // Cancel the stack gap and overlap borders so rows read as one list.
+  margin-top: -11px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.ruleCard:has(+ .ruleCard),
+.storeAuthRule:has(+ .storeAuthRule) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .ruleCardHeader {
@@ -119,7 +136,7 @@
 
 .ruleCardTitle {
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -173,7 +190,7 @@
   overflow: hidden;
   // Track is a faded step of the fill color, so unlit segments carry the state too
   background: color-mix(in srgb, var(--strength-color) 16%, transparent);
-  transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+  transition: background-color var(--dur-hover, 120ms) var(--ease-out-strong, ease-out);
 }
 
 .strengthSegmentFill {
@@ -186,7 +203,7 @@
   // Faster than regular interactions to leave room for the stagger
   transition:
     transform var(--dur-press, 160ms) var(--ease-out-strong, ease-out),
-    background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+    background-color var(--dur-hover, 120ms) var(--ease-out-strong, ease-out);
 
   // Delay lives on the target state: lighting up staggers, turning off is immediate
   &[data-filled='true'] {
@@ -196,7 +213,7 @@
 
   // Reduced motion drops the stagger only; the color change is the state itself
   @media (prefers-reduced-motion: reduce) {
-    transition: background-color var(--dur-hover, 200ms) linear;
+    transition: background-color var(--dur-hover, 120ms) linear;
 
     &[data-filled='true'] {
       transition-delay: 0ms;
@@ -209,7 +226,7 @@
   font-size: 12px;
   line-height: 16px;
   color: var(--strength-color);
-  transition: color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+  transition: color var(--dur-hover, 120ms) var(--ease-out-strong, ease-out);
 }
 
 /* ---------- Plugin source auth ---------- */
@@ -225,16 +242,6 @@
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.5;
-}
-
-.storeAuthRule {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--bg-secondary) 42%, transparent);
 }
 
 .storeAuthRuleHeader {
@@ -272,9 +279,9 @@
   gap: 6px;
 
   > span {
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
   }
 }
 
@@ -284,9 +291,9 @@
   gap: 7px;
 
   > span {
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
   }
 
   small {
@@ -423,7 +430,7 @@
 @include mobile {
   .storeAuthRule,
   .ruleCard {
-    padding: 14px;
+    padding: 12px;
   }
 
   .blockHeaderRow,

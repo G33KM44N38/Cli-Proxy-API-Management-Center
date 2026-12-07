@@ -151,6 +151,20 @@
   font-size: var(--font-size-xs);
 }
 
+// Hints inside accent buttons read in the button's own color.
+.btn-primary .shortcut-keys,
+.btn-danger .shortcut-keys {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.btn-primary kbd,
+.btn-danger kbd {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  border-color: transparent;
+  color: inherit;
+}
+
 .shortcut-keys-item {
   display: inline-flex;
   align-items: center;

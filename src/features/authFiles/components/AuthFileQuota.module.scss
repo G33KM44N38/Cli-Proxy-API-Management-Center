@@ -24,6 +24,20 @@ $quota-font-size: 11.5px;
   background: color-mix(in srgb, var(--bg-secondary) 55%, transparent);
 }
 
+/* Not loaded yet: a single quiet inline action instead of an empty bordered box. */
+.quotaSection:has(> .quotaMessageAction:only-child) {
+  padding: 0;
+  border: 0;
+  background: none;
+
+  > .quotaMessageAction {
+    align-self: flex-start;
+    padding: 2px 0;
+    text-align: left;
+    color: var(--text-tertiary);
+  }
+}
+
 .quotaMessage {
   font-size: $quota-font-size;
   font-weight: 400;
@@ -154,7 +168,7 @@ button.quotaMessageAction {
 .quotaBarFill {
   height: 100%;
   border-radius: $radius-full;
-  transition: width 360ms var(--ease-out-strong, ease);
+  transition: width 160ms var(--ease-out-strong, ease);
 }
 
 .quotaBarFillHigh {

@@ -135,7 +135,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  animation: barGrow 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: barGrow 0.16s cubic-bezier(0.4, 0, 0.2, 1) both;
   /* 级差由 TSX 按桶数归一化写入，整波 ≤360ms */
   animation-delay: var(--bar-delay, 0ms);
   transform-origin: bottom center;

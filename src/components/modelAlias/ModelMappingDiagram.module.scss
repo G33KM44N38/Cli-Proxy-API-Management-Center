@@ -11,8 +11,8 @@
   position: sticky;
   left: 0;
   z-index: 3;
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
   padding: 0 4px;
   margin-bottom: 8px;
 }
@@ -23,7 +23,7 @@
   min-width: 100%;
   min-height: 300px;
   justify-content: space-between;
-  padding: 20px 0;
+  padding: 12px 0;
   user-select: none;
 
   @media (max-width: 768px) {
@@ -46,14 +46,14 @@
 
   path {
     fill: none;
-    stroke-width: 2;
+    stroke-width: 1.5;
   }
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   z-index: 2;
   flex: 0 0 auto;
 
@@ -74,19 +74,20 @@
 }
 
 .columnHeader {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
   padding: 0 4px;
 }
 
 .item {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
+  border-radius: var(--radius-sm);
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: var(--font-size-base);
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -94,26 +95,26 @@
   width: 100%;
   max-width: 280px;
   position: relative;
-  transition: all 0.2s ease;
+  transition:
+    border-color 120ms ease-out,
+    background-color 120ms ease-out;
   box-shadow: none;
 
   &:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
-    box-shadow: none;
+    border-color: var(--border-hover);
+    background-color: var(--bg-hover);
     z-index: 10;
   }
 
   &.dropTarget {
-    background-color: var(--bg-secondary);
+    background-color: color-mix(in srgb, var(--accent) 12%, var(--bg-primary));
     border-color: var(--accent);
-    border-width: 2px;
   }
 
   &.selected {
     border-color: var(--accent);
-    background-color: var(--bg-secondary);
-    box-shadow: var(--focus-ring);
+    background-color: var(--bg-tertiary);
+    box-shadow: inset 2px 0 0 var(--accent);
   }
 }
 
@@ -126,8 +127,8 @@
   gap: 8px;
 
   .providerLabel {
-    font-weight: 600;
-    font-size: 13px;
+    font-weight: 500;
+    font-size: var(--font-size-base);
     flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -192,7 +193,6 @@
 
   &.dragging {
     opacity: 0.5;
-    border-style: dashed;
   }
 }
 
@@ -216,9 +216,9 @@
 }
 
 .providerBadge {
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
+  font-size: var(--font-size-xs);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
   background: var(--bg-secondary);
   color: var(--text-secondary);
   margin-right: 8px;
@@ -233,37 +233,39 @@
 }
 
 .itemCount {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-tertiary);
   margin-left: 8px;
-  background: var(--bg-secondary);
-  padding: 1px 6px;
-  border-radius: 10px;
+  background: var(--bg-tertiary);
+  padding: 0 6px;
+  border-radius: 999px;
 }
 
 .contextMenu {
   position: fixed;
-  background: var(--bg-primary);
+  background: var(--floating-surface);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   box-shadow: var(--floating-shadow);
   z-index: 9999;
-  min-width: 120px;
+  min-width: 160px;
   overflow: hidden;
-  padding: 4px 0;
+  padding: 4px;
 
   .menuItem {
-    padding: 8px 12px;
-    font-size: 13px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-xs);
+    font-size: var(--font-size-base);
     color: var(--text-primary);
     cursor: pointer;
-    transition: background-color 0.1s;
+    transition: background-color 80ms ease-out;
     display: flex;
     align-items: center;
     gap: 8px;
 
     &:hover {
-      background-color: var(--bg-secondary);
+      background-color: var(--bg-hover);
     }
 
     &.danger {
@@ -295,7 +297,10 @@
 .settingsList {
   display: flex;
   flex-direction: column;
-  gap: $spacing-sm;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+  overflow: hidden;
 }
 
 .settingsRow {
@@ -303,10 +308,12 @@
   grid-template-columns: minmax(200px, 1fr) auto;
   gap: $spacing-md;
   align-items: center;
-  padding: $spacing-sm $spacing-md;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-md;
-  background: var(--bg-secondary);
+  min-height: 40px;
+  padding: 4px 12px;
+
+  & + & {
+    border-top: 1px solid var(--border-color);
+  }
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
@@ -342,8 +349,8 @@
 }
 
 .settingsLabel {
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
 }
 
 .settingsDelete {

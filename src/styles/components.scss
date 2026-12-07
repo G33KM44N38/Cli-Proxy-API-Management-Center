@@ -468,6 +468,16 @@ textarea {
   }
 }
 
+/* Inside an existing panel the empty state drops its own frame (no box-in-box). */
+.card .empty-state,
+[class*='panel'] .empty-state,
+[class*='Panel'] .empty-state,
+[class*='Card'] .empty-state {
+  border: 0;
+  background: transparent;
+  padding: 24px 16px;
+}
+
 .empty-state {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -508,8 +518,8 @@ textarea {
   }
 
   .empty-title {
-    font-size: var(--font-size-md);
-    font-weight: 600;
+    font-size: var(--font-size-base);
+    font-weight: 500;
     color: var(--text-primary);
   }
 
