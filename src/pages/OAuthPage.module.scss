@@ -431,3 +431,42 @@
   box-shadow: inset 2px 0 0 var(--accent);
   background: color-mix(in srgb, var(--bg-tertiary) 50%, transparent);
 }
+
+/* Collapsed rows: one 52px line with a truncated muted hint; details render only when expanded. */
+.detailCollapsed {
+  > :global(.card) {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  :global(.card-header) {
+    margin-bottom: 0;
+    flex-wrap: nowrap;
+  }
+
+  :global(.card-header .title) {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .cardTitle {
+    display: flex;
+    min-width: 0;
+  }
+}
+
+.cardTitleHint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 640px) {
+  .cardTitleHint {
+    display: none;
+  }
+}
