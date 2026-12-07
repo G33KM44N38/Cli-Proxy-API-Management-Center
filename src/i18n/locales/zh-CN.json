@@ -1814,5 +1814,30 @@
     "modelCatalog": {
       "notLoaded": "未加载"
     }
+  },
+  "shortcuts": {
+    "search": "搜索或跳转…",
+    "palette_title": "命令菜单",
+    "palette_placeholder": "输入命令或搜索…",
+    "palette_empty": "没有匹配的命令",
+    "help_title": "键盘快捷键",
+    "then": "然后",
+    "footer_navigate": "移动",
+    "footer_run": "执行",
+    "footer_all": "全部快捷键",
+    "group_navigation": "导航",
+    "group_actions": "操作",
+    "group_preferences": "偏好",
+    "group_general": "通用",
+    "group_lists": "列表",
+    "focus_search": "页面内搜索",
+    "toggle_sidebar": "切换侧边栏",
+    "cycle_theme": "切换主题",
+    "close": "关闭对话框或菜单",
+    "list_move": "下一行 / 上一行",
+    "list_open": "打开选中行",
+    "palette_move": "在菜单中移动",
+    "go_hint": "跳转到…",
+    "theme_light": "浅色"
   }
 }

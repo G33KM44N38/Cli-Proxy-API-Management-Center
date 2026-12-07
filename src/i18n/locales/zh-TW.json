@@ -1840,5 +1840,30 @@
     "modelCatalog": {
       "notLoaded": "未載入"
     }
+  },
+  "shortcuts": {
+    "search": "搜尋或跳轉…",
+    "palette_title": "命令選單",
+    "palette_placeholder": "輸入命令或搜尋…",
+    "palette_empty": "沒有符合的命令",
+    "help_title": "鍵盤快捷鍵",
+    "then": "然後",
+    "footer_navigate": "移動",
+    "footer_run": "執行",
+    "footer_all": "全部快捷鍵",
+    "group_navigation": "導覽",
+    "group_actions": "操作",
+    "group_preferences": "偏好",
+    "group_general": "一般",
+    "group_lists": "清單",
+    "focus_search": "頁面內搜尋",
+    "toggle_sidebar": "切換側邊欄",
+    "cycle_theme": "切換主題",
+    "close": "關閉對話框或選單",
+    "list_move": "下一列 / 上一列",
+    "list_open": "開啟選取列",
+    "palette_move": "在選單中移動",
+    "go_hint": "跳轉到…",
+    "theme_light": "淺色"
   }
 }

@@ -11,9 +11,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type SyntheticEvent,
 } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/Button';
 import { PageTransition } from '@/components/common/PageTransition';
 import { MainRoutes } from '@/router/MainRoutes';
 import { authFilesApi, pluginsApi } from '@/services/api';
@@ -29,6 +28,8 @@ import {
   IconSidebarStore,
   IconSidebarSystem,
   IconChevronDown,
+  IconSearch,
+  IconRefreshCw,
 } from '@/components/ui/icons';
 import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
 import {
@@ -49,6 +50,17 @@ import { triggerHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
 import { isSupportedLanguage } from '@/utils/language';
 import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sidebarShortcut';
+import {
+  createGoSequence,
+  goShortcutForPath,
+  isEditableTarget,
+  isMacPlatform,
+  isModKey,
+  isPlainKey,
+  modKeyLabel,
+} from '@/utils/keyboardShortcuts';
+import { CommandPalette, ShortcutKeys, type PaletteCommand } from './CommandPalette';
+import { ShortcutsHelp, type ShortcutSection } from './ShortcutsHelp';
 import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
@@ -162,6 +174,12 @@ const headerIcons = {
     <svg {...headerIconProps}>
       <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
       <path d="M21 3v5h-5" />
+    </svg>
+  ),
+  sidebar: (
+    <svg {...headerIconProps}>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M9 4v16" />
     </svg>
   ),
   menu: (
@@ -280,17 +298,6 @@ const THEME_CARDS: Array<{
     },
   },
   {
-    key: 'light',
-    labelKey: 'theme.light',
-    colors: {
-      bg: '#faf9f5',
-      card: '#f0eee8',
-      border: '#e3e1db',
-      text: '#2d2a26',
-      textMuted: '#a29c95',
-    },
-  },
-  {
     key: 'dark',
     labelKey: 'theme.dark',
     colors: {
@@ -307,6 +314,7 @@ export function MainLayout() {
   const { t } = useTranslation();
   const { showNotification } = useNotificationStore();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const logout = useAuthStore((state) => state.logout);
   const connectionStatus = useAuthStore((state) => state.connectionStatus);
@@ -331,6 +339,9 @@ export function MainLayout() {
     anchorTop: number;
     top: number;
   } | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [goArmed, setGoArmed] = useState(false);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [pluginResources, setPluginResources] = useState<PluginResourceEntry[]>([]);
@@ -338,6 +349,7 @@ export function MainLayout() {
     () => new Set()
   );
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const handleRefreshAllRef = useRef<() => void>(() => {});
   const authFilesCountRequestRef = useRef(0);
   const railTooltipRef = useRef<HTMLDivElement | null>(null);
   const focusedRailItemRef = useRef<HTMLElement | null>(null);
@@ -744,6 +756,9 @@ export function MainLayout() {
     }
     showNotification(t('notification.data_refreshed'), 'success');
   };
+  useEffect(() => {
+    handleRefreshAllRef.current = () => void handleRefreshAll();
+  });
 
   const togglePluginResourceDrawer = useCallback((drawerID: string) => {
     setExpandedPluginResourceIDs((current) => {
@@ -798,30 +813,120 @@ export function MainLayout() {
     [hideRailTooltip, showRailTooltip]
   );
 
-  const isMac = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    const platform =
-      (navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform ||
-      navigator.platform ||
-      navigator.userAgent ||
-      '';
-    return /(Mac|iPhone|iPod|iPad)/i.test(platform);
+  const isMac = useMemo(() => isMacPlatform(), []);
+  const mod = modKeyLabel(isMac);
+  const shortcutText = getSidebarShortcutLabel(isMac);
+
+  const toggleSidebar = useCallback(() => {
+    hideRailTooltip();
+    if (window.matchMedia?.('(max-width: 768px)').matches) {
+      setSidebarOpen((prev) => !prev);
+    } else {
+      setSidebarCollapsed((prev) => !prev);
+    }
+  }, [hideRailTooltip]);
+
+  const cycleTheme = useCallback(() => {
+    const order: Theme[] = ['dark', 'white', 'auto'];
+    const index = order.indexOf(theme);
+    setTheme(order[(index + 1) % order.length]);
+  }, [setTheme, theme]);
+
+  const goSequenceRef = useRef(createGoSequence());
+  const goTimerRef = useRef<number | null>(null);
+
+  const disarmGo = useCallback(() => {
+    goSequenceRef.current.reset();
+    setGoArmed(false);
+    if (goTimerRef.current !== null) {
+      window.clearTimeout(goTimerRef.current);
+      goTimerRef.current = null;
+    }
   }, []);
 
-  const shortcutText = getSidebarShortcutLabel(isMac);
+  const overlayOpen = paletteOpen || helpOpen;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
+
+      if (isModKey(event, 'k')) {
+        event.preventDefault();
+        setHelpOpen(false);
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
       if (isSidebarToggleShortcut(event)) {
         event.preventDefault();
-        hideRailTooltip();
-        setSidebarCollapsed((prev) => !prev);
+        toggleSidebar();
+        return;
+      }
+      if (isModKey(event, '/')) {
+        event.preventDefault();
+        setPaletteOpen(false);
+        setHelpOpen((prev) => !prev);
+        return;
+      }
+
+      if (overlayOpen || !isPlainKey(event) || isEditableTarget(event.target)) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+
+      const sequence = goSequenceRef.current.feed(event.key);
+      if (sequence.consumed) {
+        event.preventDefault();
+        if (sequence.path) {
+          disarmGo();
+          navigate(sequence.path);
+        } else if (goSequenceRef.current.isArmed()) {
+          setGoArmed(true);
+          if (goTimerRef.current !== null) window.clearTimeout(goTimerRef.current);
+          goTimerRef.current = window.setTimeout(disarmGo, 1200);
+        } else {
+          disarmGo();
+        }
+        return;
+      }
+
+      switch (event.key) {
+        case '?':
+          event.preventDefault();
+          setHelpOpen(true);
+          break;
+        case '[':
+          event.preventDefault();
+          toggleSidebar();
+          break;
+        case 'r':
+          event.preventDefault();
+          handleRefreshAllRef.current();
+          break;
+        case 't':
+          event.preventDefault();
+          cycleTheme();
+          break;
+        case '/': {
+          const search = document.querySelector<HTMLInputElement>(
+            'main [data-shortcut-search], main input[type="search"]'
+          );
+          event.preventDefault();
+          if (search) {
+            search.focus();
+            search.select();
+          } else {
+            setPaletteOpen(true);
+          }
+          break;
+        }
+        default:
+          break;
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hideRailTooltip]);
+  }, [cycleTheme, disarmGo, navigate, overlayOpen, toggleSidebar]);
+
+  useEffect(() => () => disarmGo(), [disarmGo]);
 
   const renderNavBadge = (badge?: number, badgeLabel?: string) =>
     typeof badge === 'number' ? (
@@ -955,173 +1060,127 @@ export function MainLayout() {
 
   const sidebarToggleLabel = sidebarCollapsed ? t('sidebar.expand') : t('sidebar.collapse');
 
+  const normalizedPath =
+    location.pathname === '/dashboard' ? '/' : location.pathname.replace(/\/$/, '') || '/';
+  const currentNavItem =
+    navItems.find((item) => item.path === normalizedPath) ??
+    navItems.find((item) => item.path !== '/' && normalizedPath.startsWith(`${item.path}/`));
+  const currentGroup = navGroups.find((group) =>
+    flattenNavItems(group.items).some((item) => item === currentNavItem)
+  );
+  const currentTitle = currentNavItem
+    ? (currentNavItem.label ?? (currentNavItem.labelKey ? t(currentNavItem.labelKey) : ''))
+    : '';
+
+  const navKeysFor = (path: string) => {
+    const key = goShortcutForPath(path);
+    return key ? ['G', key.toUpperCase()] : undefined;
+  };
+
+  const paletteCommands: PaletteCommand[] = [
+    ...navItems.map((item) => ({
+      id: `nav:${item.path}`,
+      label: item.label ?? (item.labelKey ? t(item.labelKey) : item.path),
+      group: t('shortcuts.group_navigation'),
+      icon: item.icon,
+      keys: navKeysFor(item.path),
+      keywords: item.meta ?? (item.metaKey ? t(item.metaKey) : ''),
+      run: () => navigate(item.path),
+    })),
+    {
+      id: 'action:refresh',
+      label: t('header.refresh_all'),
+      group: t('shortcuts.group_actions'),
+      icon: <IconRefreshCw size={16} />,
+      keys: ['R'],
+      run: () => void handleRefreshAll(),
+    },
+    {
+      id: 'action:sidebar',
+      label: sidebarToggleLabel,
+      group: t('shortcuts.group_actions'),
+      icon: sidebarCollapsed ? headerIcons.chevronRight : headerIcons.chevronLeft,
+      keys: [mod, 'B'],
+      run: toggleSidebar,
+    },
+    {
+      id: 'action:shortcuts',
+      label: t('shortcuts.help_title'),
+      group: t('shortcuts.group_actions'),
+      icon: <span className="palette-glyph">?</span>,
+      keys: ['?'],
+      run: () => setHelpOpen(true),
+    },
+    ...THEME_CARDS.map((tc) => ({
+      id: `theme:${tc.key}`,
+      label: `${t('theme.switch')}: ${t(tc.labelKey)}`,
+      group: t('shortcuts.group_preferences'),
+      icon:
+        tc.key === 'auto'
+          ? headerIcons.autoTheme
+          : tc.key === 'dark'
+            ? headerIcons.moon
+            : headerIcons.sun,
+      keywords: 'theme appearance dark light',
+      run: () => setTheme(tc.key),
+    })),
+    ...LANGUAGE_ORDER.map((lang) => ({
+      id: `lang:${lang}`,
+      label: `${t('language.switch')}: ${t(LANGUAGE_LABEL_KEYS[lang])}`,
+      group: t('shortcuts.group_preferences'),
+      icon: headerIcons.language,
+      keywords: 'language locale',
+      run: () => handleLanguageSelect(lang),
+    })),
+    {
+      id: 'action:logout',
+      label: t('header.logout'),
+      group: t('shortcuts.group_preferences'),
+      icon: headerIcons.logout,
+      keywords: 'sign out disconnect',
+      run: logout,
+    },
+  ];
+
+  const shortcutSections: ShortcutSection[] = [
+    {
+      title: t('shortcuts.group_general'),
+      rows: [
+        { label: t('shortcuts.palette_title'), keys: [mod, 'K'] },
+        { label: t('shortcuts.help_title'), keys: ['?'] },
+        { label: t('shortcuts.focus_search'), keys: ['/'] },
+        { label: t('header.refresh_all'), keys: ['R'] },
+        { label: t('shortcuts.toggle_sidebar'), keys: [mod, 'B'] },
+        { label: t('shortcuts.cycle_theme'), keys: ['T'] },
+        { label: t('shortcuts.close'), keys: ['Esc'] },
+      ],
+    },
+    {
+      title: t('shortcuts.group_navigation'),
+      rows: navItems
+        .filter((item) => goShortcutForPath(item.path))
+        .map((item) => ({
+          label: item.label ?? (item.labelKey ? t(item.labelKey) : item.path),
+          keys: navKeysFor(item.path) ?? [],
+          sequence: true,
+        })),
+    },
+    {
+      title: t('shortcuts.group_lists'),
+      rows: [
+        { label: t('shortcuts.list_move'), keys: ['J', 'K'] },
+        { label: t('shortcuts.list_open'), keys: ['↵'] },
+        { label: t('shortcuts.palette_move'), keys: ['↑', '↓'] },
+      ],
+    },
+  ];
+
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${
         isPluginResourcePage ? 'plugin-resource-shell' : ''
       }`}
     >
-      <div className="top-gradient-blur" aria-hidden="true" />
-
-      <header className="main-header" ref={headerRef}>
-        <button
-          type="button"
-          className="sidebar-toggle-floating"
-          onClick={() => {
-            hideRailTooltip();
-            setSidebarCollapsed((prev) => !prev);
-          }}
-          onMouseEnter={(event) =>
-            handleRailTooltipMouseEnter(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onMouseLeave={handleRailTooltipMouseLeave}
-          onFocus={(event) =>
-            handleRailTooltipFocus(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onBlur={(event) =>
-            handleRailTooltipBlur(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          aria-label={`${sidebarToggleLabel} (${shortcutText})`}
-          aria-describedby={railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined}
-        >
-          {sidebarCollapsed ? headerIcons.chevronRight : headerIcons.chevronLeft}
-        </button>
-
-        <div className="mobile-sidebar-actions">
-          <Button
-            className="mobile-menu-btn"
-            variant="ghost"
-            size="sm"
-            onClick={() => setSidebarOpen((prev) => !prev)}
-            title={mobileSidebarToggleLabel}
-            aria-label={mobileSidebarToggleLabel}
-          >
-            {sidebarOpen ? headerIcons.close : headerIcons.menu}
-          </Button>
-        </div>
-
-        <div className="header-actions floating-actions">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleRefreshAll}
-            title={t('header.refresh_all')}
-          >
-            {headerIcons.refresh}
-          </Button>
-          <div className={`language-menu ${languageMenuOpen ? 'open' : ''}`} ref={languageMenuRef}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={toggleLanguageMenu}
-              title={t('language.switch')}
-              aria-label={t('language.switch')}
-              aria-haspopup="menu"
-              aria-expanded={languageMenuOpen}
-            >
-              {headerIcons.language}
-            </Button>
-            {languageMenuOpen && (
-              <div
-                className="notification entering language-menu-popover"
-                role="menu"
-                aria-label={t('language.switch')}
-              >
-                {LANGUAGE_ORDER.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    className={`language-menu-option ${language === lang ? 'active' : ''}`}
-                    onClick={() => handleLanguageSelect(lang)}
-                    role="menuitemradio"
-                    aria-checked={language === lang}
-                  >
-                    <span>{t(LANGUAGE_LABEL_KEYS[lang])}</span>
-                    {language === lang ? <span className="language-menu-check">✓</span> : null}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className={`theme-menu ${themeMenuOpen ? 'open' : ''}`} ref={themeMenuRef}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={toggleThemeMenu}
-              title={t('theme.switch')}
-              aria-label={t('theme.switch')}
-              aria-haspopup="menu"
-              aria-expanded={themeMenuOpen}
-            >
-              {theme === 'auto'
-                ? headerIcons.autoTheme
-                : theme === 'dark'
-                  ? headerIcons.moon
-                  : theme === 'white'
-                    ? headerIcons.whiteTheme
-                    : headerIcons.sun}
-            </Button>
-            {themeMenuOpen && (
-              <div
-                className="notification entering theme-menu-popover"
-                role="menu"
-                aria-label={t('theme.switch')}
-              >
-                {THEME_CARDS.map((tc) => (
-                  <button
-                    key={tc.key}
-                    type="button"
-                    className={`theme-card ${theme === tc.key ? 'active' : ''}`}
-                    onClick={() => handleThemeSelect(tc.key)}
-                    role="menuitemradio"
-                    aria-checked={theme === tc.key}
-                  >
-                    <div
-                      className="theme-card-preview"
-                      style={{
-                        background: tc.colors.bg,
-                        border: `1px solid ${tc.colors.border}`,
-                      }}
-                    >
-                      <div
-                        className="theme-card-header"
-                        style={{
-                          background: tc.colors.card,
-                          borderBottom: `1px solid ${tc.colors.border}`,
-                        }}
-                      />
-                      <div className="theme-card-body">
-                        <div
-                          className="theme-card-sidebar"
-                          style={{
-                            background: tc.colors.card,
-                            borderRight: `1px solid ${tc.colors.border}`,
-                          }}
-                        />
-                        <div className="theme-card-content" style={{ background: tc.colors.bg }}>
-                          <div
-                            className="theme-card-line"
-                            style={{ background: tc.colors.textMuted }}
-                          />
-                          <div
-                            className="theme-card-line short"
-                            style={{ background: tc.colors.textMuted }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <span className="theme-card-label">{t(tc.labelKey)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <Button variant="ghost" size="sm" onClick={logout} title={t('header.logout')}>
-            {headerIcons.logout}
-          </Button>
-        </div>
-      </header>
-
       <div className="main-body">
         <button
           type="button"
@@ -1138,16 +1197,39 @@ export function MainLayout() {
           <div className="sidebar-header">
             <div className="sidebar-brand" title={fullBrandName}>
               <img src={INLINE_LOGO_JPEG} alt="CPAMC logo" className="sidebar-brand-logo" />
-              {showSidebarLabels && (
-                <span className="sidebar-brand-text">
-                  <span className="sidebar-brand-title">{abbrBrandName}</span>
-                  <span className="sidebar-brand-subtitle">{t('sidebar.subtitle')}</span>
-                </span>
-              )}
+              {showSidebarLabels && <span className="sidebar-brand-title">{abbrBrandName}</span>}
             </div>
+            {showSidebarLabels ? (
+              <button
+                type="button"
+                className="sidebar-icon-btn"
+                onClick={toggleSidebar}
+                title={`${sidebarToggleLabel} (${shortcutText})`}
+                aria-label={`${sidebarToggleLabel} (${shortcutText})`}
+              >
+                {headerIcons.sidebar}
+              </button>
+            ) : null}
           </div>
 
-          <div className="nav-section">
+          <button
+            type="button"
+            className="sidebar-search"
+            onClick={() => setPaletteOpen(true)}
+            aria-label={`${t('shortcuts.palette_title')} (${mod}K)`}
+            aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+            title={showSidebarLabels ? undefined : `${t('shortcuts.palette_title')} (${mod}K)`}
+          >
+            <IconSearch size={14} />
+            {showSidebarLabels ? (
+              <>
+                <span className="sidebar-search-label">{t('shortcuts.search')}</span>
+                <ShortcutKeys keys={[mod, 'K']} />
+              </>
+            ) : null}
+          </button>
+
+          <nav className="nav-section" aria-label={t('shortcuts.group_navigation')}>
             {navGroups.map((group, idx) => (
               <div className="nav-group" key={group.id}>
                 {showSidebarLabels ? (
@@ -1158,6 +1240,94 @@ export function MainLayout() {
                 {group.items.map((item) => renderNavItem(item))}
               </div>
             ))}
+          </nav>
+
+          <div className="sidebar-footer">
+            <div
+              className={`language-menu ${languageMenuOpen ? 'open' : ''}`}
+              ref={languageMenuRef}
+            >
+              <button
+                type="button"
+                className="sidebar-icon-btn"
+                onClick={toggleLanguageMenu}
+                title={t('language.switch')}
+                aria-label={t('language.switch')}
+                aria-haspopup="menu"
+                aria-expanded={languageMenuOpen}
+              >
+                {headerIcons.language}
+              </button>
+              {languageMenuOpen && (
+                <div className="menu-popover" role="menu" aria-label={t('language.switch')}>
+                  {LANGUAGE_ORDER.map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      className={`menu-option ${language === lang ? 'active' : ''}`}
+                      onClick={() => handleLanguageSelect(lang)}
+                      role="menuitemradio"
+                      aria-checked={language === lang}
+                    >
+                      <span>{t(LANGUAGE_LABEL_KEYS[lang])}</span>
+                      {language === lang ? <span className="menu-check">✓</span> : null}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className={`theme-menu ${themeMenuOpen ? 'open' : ''}`} ref={themeMenuRef}>
+              <button
+                type="button"
+                className="sidebar-icon-btn"
+                onClick={toggleThemeMenu}
+                title={`${t('theme.switch')} (T)`}
+                aria-label={t('theme.switch')}
+                aria-haspopup="menu"
+                aria-expanded={themeMenuOpen}
+              >
+                {theme === 'auto'
+                  ? headerIcons.autoTheme
+                  : theme === 'dark'
+                    ? headerIcons.moon
+                    : headerIcons.sun}
+              </button>
+              {themeMenuOpen && (
+                <div className="menu-popover" role="menu" aria-label={t('theme.switch')}>
+                  {THEME_CARDS.map((tc) => (
+                    <button
+                      key={tc.key}
+                      type="button"
+                      className={`menu-option ${theme === tc.key ? 'active' : ''}`}
+                      onClick={() => handleThemeSelect(tc.key)}
+                      role="menuitemradio"
+                      aria-checked={theme === tc.key}
+                    >
+                      <span>{t(tc.labelKey)}</span>
+                      {theme === tc.key ? <span className="menu-check">✓</span> : null}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              className="sidebar-icon-btn"
+              onClick={() => setHelpOpen(true)}
+              title={`${t('shortcuts.help_title')} (?)`}
+              aria-label={t('shortcuts.help_title')}
+            >
+              <span className="palette-glyph">?</span>
+            </button>
+            <button
+              type="button"
+              className="sidebar-icon-btn"
+              onClick={logout}
+              title={t('header.logout')}
+              aria-label={t('header.logout')}
+            >
+              {headerIcons.logout}
+            </button>
           </div>
         </aside>
 
@@ -1176,26 +1346,89 @@ export function MainLayout() {
           </div>
         )}
 
-        <div
-          className={`content${isLogsPage ? ' content-logs' : ''}${
-            isPluginResourcePage ? ' content-plugin-resource' : ''
-          }`}
-          ref={contentRef}
-        >
-          <main
-            className={`main-content${isLogsPage ? ' main-content-logs' : ''}${
-              isPluginResourcePage ? ' main-content-plugin-resource' : ''
+        <div className="content-frame">
+          <header className="topbar" ref={headerRef}>
+            <button
+              type="button"
+              className="sidebar-icon-btn topbar-menu-btn"
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label={mobileSidebarToggleLabel}
+            >
+              {sidebarOpen ? headerIcons.close : headerIcons.menu}
+            </button>
+            {sidebarCollapsed ? (
+              <button
+                type="button"
+                className="sidebar-icon-btn topbar-expand-btn"
+                onClick={toggleSidebar}
+                title={`${sidebarToggleLabel} (${shortcutText})`}
+                aria-label={`${sidebarToggleLabel} (${shortcutText})`}
+              >
+                {headerIcons.sidebar}
+              </button>
+            ) : null}
+            <nav className="topbar-breadcrumb" aria-label="Breadcrumb">
+              {currentGroup ? (
+                <>
+                  <span className="topbar-crumb">{t(currentGroup.labelKey)}</span>
+                  <span className="topbar-crumb-sep" aria-hidden="true">
+                    ›
+                  </span>
+                </>
+              ) : null}
+              <span className="topbar-crumb current">{currentTitle}</span>
+            </nav>
+            <div className="topbar-actions">
+              {goArmed ? (
+                <span className="topbar-go-hint" role="status">
+                  <kbd>G</kbd> {t('shortcuts.go_hint')}
+                </span>
+              ) : null}
+              <button
+                type="button"
+                className="sidebar-icon-btn"
+                onClick={handleRefreshAll}
+                title={`${t('header.refresh_all')} (R)`}
+                aria-label={t('header.refresh_all')}
+                aria-keyshortcuts="R"
+              >
+                <IconRefreshCw size={14} />
+              </button>
+            </div>
+          </header>
+
+          <div
+            className={`content${isLogsPage ? ' content-logs' : ''}${
+              isPluginResourcePage ? ' content-plugin-resource' : ''
             }`}
+            ref={contentRef}
           >
-            <PageTransition
-              render={(location) => <MainRoutes location={location} />}
-              getRouteOrder={getRouteOrder}
-              getTransitionVariant={getTransitionVariant}
-              scrollContainerRef={contentRef}
-            />
-          </main>
+            <main
+              className={`main-content${isLogsPage ? ' main-content-logs' : ''}${
+                isPluginResourcePage ? ' main-content-plugin-resource' : ''
+              }`}
+            >
+              <PageTransition
+                render={(location) => <MainRoutes location={location} />}
+                getRouteOrder={getRouteOrder}
+                getTransitionVariant={getTransitionVariant}
+                scrollContainerRef={contentRef}
+              />
+            </main>
+          </div>
         </div>
       </div>
+
+      <CommandPalette
+        open={paletteOpen}
+        commands={paletteCommands}
+        onClose={() => setPaletteOpen(false)}
+      />
+      <ShortcutsHelp
+        open={helpOpen}
+        sections={shortcutSections}
+        onClose={() => setHelpOpen(false)}
+      />
     </div>
   );
 }

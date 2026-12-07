@@ -23,7 +23,11 @@ body {
   font-family: $font-family;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-size: var(--font-size-base);
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  letter-spacing: -0.003em;
   line-height: 1.5;
+  text-rendering: optimizeLegibility;
 }
 
 #root {

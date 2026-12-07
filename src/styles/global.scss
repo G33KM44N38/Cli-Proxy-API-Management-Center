@@ -33,7 +33,34 @@ body.modal-open .content {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
+  background: transparent;
+}
+
+::selection {
+  background: var(--selection-bg);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+kbd,
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--kbd-border);
+  border-radius: var(--radius-xs);
+  background: var(--kbd-bg);
+  color: var(--kbd-text);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -44,4 +71,3 @@ body.modal-open .content {
     background: var(--border-hover);
   }
 }
-

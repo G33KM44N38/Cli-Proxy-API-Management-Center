@@ -1,0 +1,238 @@
+.command-palette-overlay,
+.shortcuts-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: $z-modal + 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 120px) 16px 16px;
+  background: rgb(0 0 0 / 0.32);
+  animation: palette-fade 120ms ease-out;
+}
+
+[data-theme='dark'] .command-palette-overlay,
+[data-theme='dark'] .shortcuts-overlay {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.command-palette,
+.shortcuts-panel {
+  width: min(640px, 100%);
+  max-height: min(520px, calc(100vh - 140px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  background: var(--floating-surface);
+  box-shadow: var(--floating-shadow);
+  animation: palette-in 160ms var(--ease-out-strong);
+}
+
+.command-palette-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  height: 52px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.command-palette-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  outline: none;
+
+  &::placeholder {
+    color: var(--text-quaternary);
+  }
+
+  &:focus-visible {
+    box-shadow: none;
+  }
+}
+
+.command-palette-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  scroll-padding: 28px 0 6px;
+}
+
+.command-palette-group {
+  padding: 10px 10px 4px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.command-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  user-select: none;
+
+  &[data-active='true'] {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+
+    .command-palette-item-icon {
+      color: var(--text-primary);
+    }
+  }
+}
+
+.command-palette-item-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+
+  svg,
+  img {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.command-palette-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-palette-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.command-palette-footer {
+  display: flex;
+  gap: 16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+  flex-shrink: 0;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+.shortcut-keys-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shortcut-keys-then {
+  color: var(--text-quaternary);
+}
+
+// Shortcuts reference
+.shortcuts-panel {
+  width: min(720px, 100%);
+  max-height: min(640px, calc(100vh - 120px));
+}
+
+.shortcuts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color);
+
+  h2 {
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.shortcuts-body {
+  overflow-y: auto;
+  padding: 8px 18px 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shortcuts-section h3 {
+  margin: 14px 0 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+@keyframes palette-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-palette-overlay,
+  .shortcuts-overlay,
+  .command-palette,
+  .shortcuts-panel {
+    animation: none;
+  }
+}

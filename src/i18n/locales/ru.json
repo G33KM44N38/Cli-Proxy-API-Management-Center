@@ -1810,5 +1810,30 @@
     "modelCatalog": {
       "notLoaded": "Не загружено"
     }
+  },
+  "shortcuts": {
+    "search": "Поиск или переход…",
+    "palette_title": "Меню команд",
+    "palette_placeholder": "Введите команду или запрос…",
+    "palette_empty": "Нет подходящих команд",
+    "help_title": "Сочетания клавиш",
+    "then": "затем",
+    "footer_navigate": "перемещение",
+    "footer_run": "выполнить",
+    "footer_all": "все сочетания",
+    "group_navigation": "Навигация",
+    "group_actions": "Действия",
+    "group_preferences": "Настройки",
+    "group_general": "Общие",
+    "group_lists": "Списки",
+    "focus_search": "Поиск на странице",
+    "toggle_sidebar": "Показать/скрыть боковую панель",
+    "cycle_theme": "Сменить тему",
+    "close": "Закрыть диалог или меню",
+    "list_move": "Следующая / предыдущая строка",
+    "list_open": "Открыть выбранную строку",
+    "palette_move": "Перемещение в меню",
+    "go_hint": "Перейти к…",
+    "theme_light": "Светлая"
   }
 }

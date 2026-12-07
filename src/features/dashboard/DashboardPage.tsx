@@ -12,6 +12,7 @@ import { Sparkline } from './components/Sparkline';
 import { ThroughputChart } from './components/ThroughputChart';
 import { useCountUp, useRevealGroup, useRevealOnScroll } from '@/hooks/motion';
 import { providerLabel, splitWindowMinutes, toneForSuccessRate, type MeterTone } from './utils';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
 import styles from './dashboard.module.scss';
 
 const DASH = '—';
@@ -184,44 +185,46 @@ export function DashboardPage() {
       ]
     : [];
 
+  const statusTone = !connected
+    ? connectionStatus === 'connecting'
+      ? 'var(--amber-color)'
+      : 'var(--text-quaternary)'
+    : verdict.accent === 'var(--text-quaternary)'
+      ? 'var(--viz-success)'
+      : verdict.accent;
+
   return (
     <div className={styles.page}>
-      <div className={styles.ambient} aria-hidden="true">
-        <span className={styles.washTop} />
-        <span className={styles.gridWash} />
-      </div>
-
-      {/* ---------- Hero ---------- */}
+      {/* ---------- Status header ---------- */}
       <section className={styles.hero} ref={heroRef}>
-        <div className={styles.heroCopy}>
-          <h1 className={styles.heroTitle} data-reveal>
-            {t(`dashboard.${verdict.key}`)}
+        <div className={styles.heroCopy} data-reveal>
+          <h1 className={styles.heroTitle}>
             <span
               className={`${styles.heroPeriod} ${heroAlive ? styles.heroPeriodLive : ''}`}
-              style={{ color: verdict.accent }}
-            >
-              {t('dashboard.hero_period')}
-            </span>
+              style={{ background: statusTone }}
+              aria-hidden="true"
+            />
+            {t(`dashboard.${verdict.key}`)}
           </h1>
-          <p className={styles.heroMeta} data-reveal>
-            {heroMetaLine}
-          </p>
-          <div className={styles.heroActions} data-reveal>
-            <Link to="/ai-providers" className={styles.primaryAction}>
-              {t('dashboard.cta_manage_providers')}
-            </Link>
-            <Link to="/logs" className={styles.ghostAction}>
-              {t('dashboard.cta_inspect_logs')}{' '}
-              <span className={styles.linkArrow} aria-hidden="true">
-                →
-              </span>
-            </Link>
-          </div>
+          <p className={styles.heroMeta}>{heroMetaLine}</p>
         </div>
+        <div className={styles.heroActions} data-reveal>
+          <Link to="/logs" className={styles.ghostAction}>
+            {t('dashboard.cta_inspect_logs')}
+            <ShortcutKeys keys={['G', 'L']} />
+          </Link>
+          <Link to="/ai-providers" className={styles.primaryAction}>
+            {t('dashboard.cta_manage_providers')}
+            <ShortcutKeys keys={['G', 'P']} />
+          </Link>
+        </div>
+      </section>
 
-        <div className={styles.heroPanel} data-reveal="scale">
+      {/* ---------- KPI strip ---------- */}
+      <section className={styles.statsRow} ref={statsRef} aria-label={t('dashboard.stats_aria')}>
+        <article className={`${styles.statTile} ${styles.statTileWide}`} data-reveal>
           <div className={styles.heroPanelTop}>
-            <span className={styles.heroPanelLabel}>{t('dashboard.hero_requests_label')}</span>
+            <span className={styles.statLabel}>{t('dashboard.hero_requests_label')}</span>
             {connected && (
               <span className={styles.liveBadge}>
                 <i className={styles.liveDot} aria-hidden="true" />
@@ -229,65 +232,29 @@ export function DashboardPage() {
               </span>
             )}
           </div>
-          <strong className={styles.heroFigure}>
+          <strong className={styles.statValue}>
             {connected ? formatHeadline(animatedTotal) : DASH}
           </strong>
-          <span className={styles.heroPanelMeta}>
-            {t('dashboard.hero_window_meta', { window: windowLabel })}
-          </span>
-          {traffic.total > 0 && (
-            <div className={styles.ratioBar} aria-hidden="true">
-              {traffic.totalSuccess > 0 && (
-                <span
-                  className={`${styles.ratioSegment} ${styles.splitSuccess}`}
-                  style={{ flexGrow: traffic.totalSuccess }}
-                />
-              )}
-              {traffic.totalFailure > 0 && (
-                <span
-                  className={`${styles.ratioSegment} ${styles.splitFailure}`}
-                  style={{ flexGrow: traffic.totalFailure }}
-                />
-              )}
-            </div>
-          )}
-          <div className={styles.heroSplit}>
+          <div className={styles.heroWire}>
+            <LiveWire
+              points={heroSparkPoints}
+              ariaLabel={t('dashboard.hero_spark_label', { window: windowLabel })}
+            />
+          </div>
+          <span className={styles.statHint}>
             <span className={styles.heroSplitItem}>
               <i className={`${styles.splitSwatch} ${styles.splitSuccess}`} aria-hidden="true" />
-              {t('stats.success')}
-              <b>{traffic.totalSuccess.toLocaleString()}</b>
+              {traffic.totalSuccess.toLocaleString()}
             </span>
             <span className={styles.heroSplitItem}>
               <i className={`${styles.splitSwatch} ${styles.splitFailure}`} aria-hidden="true" />
-              {t('stats.failure')}
-              <b>{traffic.totalFailure.toLocaleString()}</b>
+              {traffic.totalFailure.toLocaleString()}
             </span>
-          </div>
-        </div>
-
-        <div className={styles.heroWire}>
-          <LiveWire
-            points={heroSparkPoints}
-            ariaLabel={t('dashboard.hero_spark_label', { window: windowLabel })}
-          />
-        </div>
-      </section>
-
-      <AccountQuotas files={authFiles} connected={connected} listError={authFilesError} />
-
-      {/* ---------- KPI ---------- */}
-      <section className={styles.statsRow} ref={statsRef} aria-label={t('dashboard.stats_aria')}>
+            <span>{t('dashboard.hero_window_meta', { window: windowLabel })}</span>
+          </span>
+        </article>
         {statTiles.map((tile) => (
-          <article
-            key={tile.key}
-            className={styles.statTile}
-            data-reveal
-            style={
-              {
-                '--tile-accent': tile.tone ? TILE_ACCENTS[tile.tone] : 'var(--border-hover)',
-              } as React.CSSProperties
-            }
-          >
+          <article key={tile.key} className={styles.statTile} data-reveal>
             <span className={styles.statLabel}>{tile.label}</span>
             <strong className={styles.statValue}>{tile.value}</strong>
             {tile.meter !== null && tile.meter !== undefined && (
@@ -303,10 +270,11 @@ export function DashboardPage() {
         ))}
       </section>
 
+      <AccountQuotas files={authFiles} connected={connected} listError={authFilesError} />
+
       {/* ---------- Traffic ---------- */}
       <section className={styles.section} ref={trafficRef}>
         <header className={styles.sectionHead}>
-          <span className={styles.eyebrow}>{t('dashboard.traffic_eyebrow')}</span>
           <h2 className={styles.sectionTitle}>{t('dashboard.traffic_title')}</h2>
           <p className={styles.sectionDescription}>
             {t('dashboard.traffic_description', { window: windowLabel })}
@@ -320,7 +288,6 @@ export function DashboardPage() {
       {/* ---------- Provider fleet ---------- */}
       <section className={styles.section} ref={fleetRef}>
         <header className={styles.sectionHead}>
-          <span className={styles.eyebrow}>{t('dashboard.fleet_eyebrow')}</span>
           <h2 className={styles.sectionTitle}>{t('dashboard.fleet_title')}</h2>
           <p className={styles.sectionDescription}>{t('dashboard.fleet_description')}</p>
         </header>
@@ -374,7 +341,6 @@ export function DashboardPage() {
       <section className={styles.detailGrid} ref={detailRef}>
         <div className={styles.panel} data-reveal>
           <header className={styles.panelHead}>
-            <span className={styles.eyebrow}>{t('dashboard.health_eyebrow')}</span>
             <h2 className={styles.panelTitle}>{t('dashboard.health_title')}</h2>
           </header>
           {!credentials || credentials.total === 0 ? (
@@ -447,7 +413,6 @@ export function DashboardPage() {
 
         <div className={styles.panel} data-reveal>
           <header className={styles.panelHead}>
-            <span className={styles.eyebrow}>{t('dashboard.runtime_eyebrow')}</span>
             <h2 className={styles.panelTitle}>{t('dashboard.runtime_title')}</h2>
           </header>
           <dl className={styles.specList}>

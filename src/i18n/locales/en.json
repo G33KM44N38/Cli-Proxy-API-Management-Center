@@ -1816,5 +1816,30 @@
     "modelCatalog": {
       "notLoaded": "Not loaded"
     }
+  },
+  "shortcuts": {
+    "search": "Search or jump to…",
+    "palette_title": "Command menu",
+    "palette_placeholder": "Type a command or search…",
+    "palette_empty": "No matching commands",
+    "help_title": "Keyboard shortcuts",
+    "then": "then",
+    "footer_navigate": "navigate",
+    "footer_run": "run",
+    "footer_all": "all shortcuts",
+    "group_navigation": "Navigation",
+    "group_actions": "Actions",
+    "group_preferences": "Preferences",
+    "group_general": "General",
+    "group_lists": "Lists",
+    "focus_search": "Search on page",
+    "toggle_sidebar": "Toggle sidebar",
+    "cycle_theme": "Cycle theme",
+    "close": "Close dialog or menu",
+    "list_move": "Next / previous row",
+    "list_open": "Open selected row",
+    "palette_move": "Move in menus",
+    "go_hint": "Go to…",
+    "theme_light": "Light"
   }
 }
