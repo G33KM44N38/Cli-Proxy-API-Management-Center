@@ -1,9 +1,9 @@
 @use '../../../../styles/mixins' as *;
 
-/* 区块编辑器（API 密钥 / 字符串列表 / 插件源认证 / 载荷规则）的共享样式。
-   规则从旧 VisualConfigEditor.module.scss 收编，几何统一到 10px 圆角并引用动效 tokens。 */
+/* Shared styles for block editors (API keys / string lists / plugin source auth / payload rules).
+   Uses theme tokens and the shared settings-row layout. */
 
-/* ---------- 可展开输入 ---------- */
+/* ---------- Expandable input ---------- */
 
 .expandableInputWrapper {
   position: relative;
@@ -60,7 +60,7 @@
   transform: none;
 }
 
-/* ---------- 通用块布局 ---------- */
+/* ---------- Block layout ---------- */
 
 .blockHeaderRow {
   display: flex;
@@ -97,7 +97,7 @@
   background: transparent;
 }
 
-/* ---------- 规则卡 ---------- */
+/* ---------- Rule cards ---------- */
 
 .ruleCard {
   display: flex;
@@ -124,7 +124,7 @@
   line-height: 1.25;
 }
 
-/* ---------- 字符串列表 ---------- */
+/* ---------- String lists ---------- */
 
 .stringList {
   display: flex;
@@ -139,7 +139,7 @@
   flex-wrap: wrap;
 }
 
-/* ---------- API 密钥弹窗 ---------- */
+/* ---------- API key modal ---------- */
 
 .apiKeyModalInputRow {
   display: flex;
@@ -151,8 +151,8 @@
   }
 }
 
-/* 强度参考条：四段承载档位，颜色承载严重度。
-   段的填充走 scaleX（只碰 transform），键入时逐字重算也不掉帧。 */
+/* Strength meter: four segments for the level, color for severity.
+   Segments fill via scaleX (transform only) so per-keystroke updates stay smooth. */
 
 .strengthMeter {
   display: flex;
@@ -171,7 +171,7 @@
   height: 4px;
   border-radius: 6px;
   overflow: hidden;
-  // 轨道 = 填充色的淡化步阶，未点亮的段也带着当前状态
+  // Track is a faded step of the fill color, so unlit segments carry the state too
   background: color-mix(in srgb, var(--strength-color) 16%, transparent);
   transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 }
@@ -183,18 +183,18 @@
   background: var(--strength-color);
   transform: scaleX(0);
   transform-origin: left center;
-  // 段内比常规交互再快一档，把预算让给段间的 stagger
+  // Faster than regular interactions to leave room for the stagger
   transition:
     transform var(--dur-press, 160ms) var(--ease-out-strong, ease-out),
     background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 
-  // 延迟写在目标态上：点亮时依次排队，熄灭是系统响应，立刻发生
+  // Delay lives on the target state: lighting up staggers, turning off is immediate
   &[data-filled='true'] {
     transform: scaleX(1);
     transition-delay: var(--segment-delay, 0ms);
   }
 
-  // 降级只去掉位移和排队，颜色变化保留（它才是状态本身）
+  // Reduced motion drops the stagger only; the color change is the state itself
   @media (prefers-reduced-motion: reduce) {
     transition: background-color var(--dur-hover, 200ms) linear;
 
@@ -212,7 +212,7 @@
   transition: color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 }
 
-/* ---------- 插件源认证 ---------- */
+/* ---------- Plugin source auth ---------- */
 
 .storeAuthEditor {
   display: flex;
@@ -315,11 +315,11 @@
   input {
     width: 14px;
     height: 14px;
-    accent-color: var(--primary-color);
+    accent-color: var(--accent);
   }
 }
 
-/* ---------- 载荷规则 ---------- */
+/* ---------- Payload rules ---------- */
 
 .payloadRuleModelRow {
   display: grid;
@@ -399,7 +399,7 @@
   justify-self: start;
 }
 
-/* ---------- 响应式 ---------- */
+/* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
   .payloadRuleModelRow,
@@ -455,7 +455,7 @@
   }
 }
 
-/* ---------- 无障碍 ---------- */
+/* ---------- Accessibility ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .expandableToggle {

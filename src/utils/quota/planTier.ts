@@ -1,23 +1,22 @@
 import { normalizePlanType } from './parsers';
 
 /**
- * Codex 套餐档位 → 徽章样式的纯映射。
+ * Pure mapping from Codex plan tier to badge style.
  *
- * - elite   → 液态铂金徽章（Pro 20x，plan=pro）
- * - premium → 金卡徽章（Pro Lite；Antigravity ultra / xAI paid 亦复用金卡类名）
- * - plain   → 普通文字徽章（plus/team/free/未知）
+ * - elite   → accent chip (Pro 20x, plan=pro)
+ * - premium → amber chip (Pro Lite; Antigravity ultra / xAI paid reuse this class)
+ * - plain   → plain text (plus/team/free/unknown)
  */
 export type CodexPlanTier = 'elite' | 'premium' | 'plain';
 
 export const PREMIUM_CODEX_PLAN_TYPES = new Set(['pro', 'prolite', 'pro-lite', 'pro_lite']);
 
-// Pro 20x（plan=pro）在金色 premium 之上再进一档：液态铂金徽章，
-// 见 QuotaPage.module.scss 的 .elitePlanValue。
+// Pro 20x (plan=pro) sits one tier above premium; see .elitePlanValue in QuotaBody.module.scss.
 export const ELITE_CODEX_PLAN_TYPE = 'pro';
 
 /**
- * 顺序敏感：'pro' 同时命中 PREMIUM_CODEX_PLAN_TYPES，elite 判断必须在最前，
- * 否则 Pro 20x 会静默退回金卡。契约由 tests/quotaPlanTier.test.ts 守护。
+ * Order matters: 'pro' also matches PREMIUM_CODEX_PLAN_TYPES, so the elite check must come first,
+ * otherwise Pro 20x silently falls back to premium. Guarded by tests/quotaPlanTier.test.ts.
  */
 export function resolvePlanTier(planType: string | null | undefined): CodexPlanTier {
   const normalized = normalizePlanType(planType);

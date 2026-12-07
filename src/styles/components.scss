@@ -68,6 +68,16 @@
     }
   }
 
+  /* Inline row actions: quiet tinted danger; filled red stays for dialogs. */
+  &.btn-danger.btn-sm {
+    background-color: color-mix(in srgb, var(--error-color) 12%, transparent);
+    color: var(--error-color);
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--error-color) 20%, transparent);
+    }
+  }
+
   &.btn-full {
     width: 100%;
   }

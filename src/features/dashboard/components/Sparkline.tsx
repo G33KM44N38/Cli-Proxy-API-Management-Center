@@ -54,9 +54,7 @@ export function Sparkline({ points, color, ariaLabel, className }: SparklineProp
     );
   }
 
-  const strokeColor = geometry.isFlat
-    ? 'var(--text-quaternary)'
-    : (color ?? 'var(--primary-color)');
+  const strokeColor = geometry.isFlat ? 'var(--text-quaternary)' : (color ?? 'var(--accent)');
 
   return (
     <svg

@@ -3,15 +3,15 @@
 $quota-font-size: 11.5px;
 
 /* ============================================================
- * 认证文件卡片的配额区外衣。
+ * Quota section skin for auth file cards.
  *
- * 契约：quotaConfigs.renderQuotaItems 通过 helpers.styles 按名查找
- * 以下类（antigravity/claude/codex/kimi/xai 五条渲染路径共 24 个），
- * 另加本组件宿主类与 QuotaProgressBar 的 5 个注入类。
- * 漏名会静默渲染 class="undefined" —— 增删前先对照 quotaConfigs.ts。
+ * Contract: quotaConfigs.renderQuotaItems looks up classes by name via helpers.styles
+ * (24 classes across the antigravity/claude/codex/kimi/xai render paths),
+ * plus this component's host class and the 5 classes injected into QuotaProgressBar.
+ * A missing name silently renders class="undefined"; check quotaConfigs.ts before adding or removing.
  * ============================================================ */
 
-/* ---------- 宿主 ---------- */
+/* ---------- Host ---------- */
 
 .quotaSection {
   display: flex;
@@ -77,7 +77,7 @@ button.quotaMessageAction {
   }
 }
 
-/* ---------- 配额行（全 provider 通用） ---------- */
+/* ---------- Quota rows (all providers) ---------- */
 
 .quotaRow {
   display: flex;
@@ -142,7 +142,7 @@ button.quotaMessageAction {
   color: var(--text-secondary);
 }
 
-/* ---------- 进度条（QuotaProgressBar 注入，Meter 风 6px 轨道） ---------- */
+/* ---------- Progress bar (injected into QuotaProgressBar, 6px meter track) ---------- */
 
 .quotaBar {
   height: 6px;
@@ -169,7 +169,7 @@ button.quotaMessageAction {
   background: var(--error-color);
 }
 
-/* ---------- 计划徽章（codexPlan*：antigravity/claude/xai 复用） ---------- */
+/* ---------- Plan values (codexPlan*, shared by antigravity/claude/xai) ---------- */
 
 .codexPlan {
   display: flex;
@@ -205,27 +205,14 @@ button.quotaMessageAction {
   color: var(--amber-text);
 }
 
-/* Codex Pro 20x 铂金（紧凑版）：与 5x 金色值完全同构，只换色相为铂金钢蓝灰。
- *
- * 这一行里 5x 就是一枚变了色的 mono 文本（premiumPlanValue = amber 文字），
- * 所以 20x 也只是一枚变了色的 mono 文本。之前这里镶了整块切面宝石：
- * 15px 宽的切面在 11px 行里糊成噪点，还得吃掉 18px 左内边距把文字挤偏，
- * 而兄弟 chip 全是朴素文字 —— 一枚发光石头在其中只是吵，不是贵。
- *
- * 色值与配额页同族（液态铂金，2026-07-31 起替代 MC 钻石青）：
- * 浅色 #526379 对白底 6.1:1；深色提亮成银蓝。钢灰在 mono 文本里偏安静，
- * 但这正是该档的性格 —— 铂金的贵是冷的，吵的留给 amber。 */
+/* Codex Pro 20x: accent-tinted text, one step above the amber premium value. */
 .elitePlanValue {
   font-size: $quota-font-size;
   font-weight: 600;
-  color: #526379;
+  color: var(--accent);
 }
 
-:global([data-theme='dark']) .elitePlanValue {
-  color: #c3d3e4;
-}
-
-/* ---------- Antigravity 分组 ---------- */
+/* ---------- Antigravity groups ---------- */
 
 .antigravityQuotaGroup {
   display: flex;
@@ -258,7 +245,7 @@ button.quotaMessageAction {
   color: var(--text-quaternary);
 }
 
-/* ---------- Codex 重置积分 ---------- */
+/* ---------- Codex reset credits ---------- */
 
 .codexResetCredits {
   display: flex;
@@ -328,7 +315,7 @@ button.quotaMessageAction {
   }
 }
 
-/* ---------- 降级 ---------- */
+/* ---------- Fallback ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .quotaBarFill {
