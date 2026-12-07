@@ -1014,41 +1014,37 @@ export function LogsPage() {
                   size="sm"
                   onClick={downloadLogs}
                   disabled={logState.buffer.length === 0}
-                  className={styles.actionButton}
+                  className={styles.iconAction}
+                  title={t('logs.download_button')}
+                  aria-label={t('logs.download_button')}
                 >
-                  <span className={styles.buttonContent}>
-                    <IconDownload size={14} />
-                    {t('logs.download_button')}
-                  </span>
+                  <IconDownload size={14} />
                 </Button>
                 <Button
                   variant="danger"
                   size="sm"
                   onClick={clearLogs}
                   disabled={clearDisabled}
-                  className={styles.actionButton}
+                  className={styles.iconAction}
+                  title={t('logs.clear_button')}
+                  aria-label={t('logs.clear_button')}
                 >
-                  <span className={styles.buttonContent}>
-                    <IconTrash2 size={14} />
-                    {t('logs.clear_button')}
-                  </span>
+                  <IconTrash2 size={14} />
                 </Button>
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={() => setFullscreenLogs((prev) => !prev)}
-                  className={styles.actionButton}
+                  className={styles.iconAction}
                   aria-pressed={fullscreenLogs}
+                  aria-label={
+                    fullscreenLogs ? t('logs.exit_fullscreen_button') : t('logs.fullscreen_button')
+                  }
                   title={`${
                     fullscreenLogs ? t('logs.exit_fullscreen_button') : t('logs.fullscreen_button')
                   } (M)`}
                 >
-                  <span className={styles.buttonContent}>
-                    {fullscreenLogs ? <IconMinimize2 size={14} /> : <IconMaximize2 size={14} />}
-                    {fullscreenLogs
-                      ? t('logs.exit_fullscreen_button')
-                      : t('logs.fullscreen_button')}
-                  </span>
+                  {fullscreenLogs ? <IconMinimize2 size={14} /> : <IconMaximize2 size={14} />}
                 </Button>
               </div>
             </div>

@@ -118,8 +118,12 @@ export function Modal({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const focusTimer = window.setTimeout(() => {
-      const firstFocusable = getFocusableElements()[0];
-      (firstFocusable ?? closeButtonRef.current ?? modalRef.current)?.focus();
+      // Land on the first form field; otherwise on the dialog itself so the close button
+      // does not open with a focus ring. Tab still reaches every control.
+      const firstField = getFocusableElements().find((el) =>
+        el.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')
+      );
+      (firstField ?? modalRef.current)?.focus();
     }, 0);
 
     return () => {

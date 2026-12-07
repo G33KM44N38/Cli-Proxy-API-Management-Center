@@ -148,8 +148,11 @@ export function Sheet({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const t = window.setTimeout(() => {
       if (bodyRef.current) bodyRef.current.scrollTop = 0;
-      const first = getFocusableElements()[0];
-      (first ?? closeBtnRef.current ?? sheetRef.current)?.focus({ preventScroll: true });
+      // First form field, else the sheet itself, so the close button never opens focused.
+      const first = getFocusableElements().find((el) =>
+        el.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')
+      );
+      (first ?? sheetRef.current)?.focus({ preventScroll: true });
     }, 0);
     return () => window.clearTimeout(t);
   }, [getFocusableElements, open]);

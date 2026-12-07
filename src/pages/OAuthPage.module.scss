@@ -133,9 +133,9 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   height: 18px;
+  line-height: 18px;
   padding: 0 6px;
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
@@ -452,6 +452,25 @@
   .cardTitle {
     display: flex;
     min-width: 0;
+    font-size: var(--font-size-base);
+
+    > span:not(.cardTitleHint) {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+
+  :global(.card-header) > :not(.title) {
+    flex: 0 0 auto;
+  }
+
+  .featuredActions {
+    flex-wrap: nowrap;
+  }
+
+  :global(.card-header .btn) {
+    height: 26px;
+    white-space: nowrap;
   }
 }
 

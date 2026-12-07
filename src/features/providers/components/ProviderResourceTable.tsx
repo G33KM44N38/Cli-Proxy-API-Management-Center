@@ -38,7 +38,8 @@ interface ProviderResourceTableProps {
   onToggleDisabled?: (resource: ProviderResource, disabled: boolean) => void;
 }
 
-const columnWidths = ['200px', '240px', '96px', '170px', '200px', '148px'];
+// Proportional widths so the table fits the panel at common laptop widths.
+const columnWidths = ['20%', '23%', '10%', '15%', '16%', '16%'];
 
 const getResourceKey = (resource: ProviderResource) => resource.id;
 
