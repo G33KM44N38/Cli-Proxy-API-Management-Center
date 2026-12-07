@@ -9,8 +9,6 @@ import { Modal } from '@/components/ui/Modal';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { lockScroll, unlockScroll } from '@/components/ui/scrollLock';
 import {
-  IconChevronDown,
-  IconChevronUp,
   IconCode,
   IconDownload,
   IconEye,
@@ -25,6 +23,9 @@ import {
   IconX,
 } from '@/components/ui/icons';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
+import { useListKeyboardNav } from '@/hooks/useListKeyboardNav';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
+import { isEditableTarget, isPlainKey } from '@/utils/keyboardShortcuts';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
 import { logsApi, type ErrorLogFile, type LogsQuery } from '@/services/api/logs';
@@ -719,6 +720,57 @@ export function LogsPage() {
     };
   }, [fullscreenLogs]);
 
+  // J/K moves between log lines (Enter copies the line); on the error tab it moves
+  // between files (Enter opens the file).
+  const logLineKeys = useMemo(
+    () => parsedVisibleLines.map((_, index) => String(logState.visibleFrom + index)),
+    [parsedVisibleLines, logState.visibleFrom]
+  );
+  const logLineNav = useListKeyboardNav({
+    items: logLineKeys,
+    getKey: (key: string) => key,
+    enabled: activeTab === 'logs' && !showRawLogs,
+    onOpen: (key) => {
+      const line = parsedVisibleLines[Number(key) - logState.visibleFrom];
+      if (line) void copyLogLine(line.raw);
+    },
+  });
+  const errorLogNav = useListKeyboardNav({
+    items: errorLogs,
+    getKey: (item: ErrorLogFile) => item.name,
+    enabled: activeTab === 'errors',
+    onOpen: (item) => {
+      if (!disableControls) void openErrorLog(item);
+    },
+  });
+
+  // Page shortcuts: 1/2 switch tabs, F filter panel, V raw view, M maximize.
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !isPlainKey(event) || event.shiftKey) return;
+      if (isEditableTarget(event.target)) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      const key = event.key.toLowerCase();
+      if (key === '1') {
+        setActiveTab('logs');
+      } else if (key === '2') {
+        setFullscreenLogs(false);
+        setActiveTab('errors');
+      } else if (activeTab === 'logs' && key === 'f' && !fullscreenLogs) {
+        setStructuredFiltersExpanded((prev) => !prev);
+      } else if (activeTab === 'logs' && key === 'v') {
+        setShowRawLogs((prev) => !prev);
+      } else if (activeTab === 'logs' && key === 'm') {
+        setFullscreenLogs((prev) => !prev);
+      } else {
+        return;
+      }
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [activeTab, fullscreenLogs, setShowRawLogs, setStructuredFiltersExpanded]);
+
   return (
     <div className={styles.container}>
       <h1 className={styles.pageTitle}>{t('logs.title')}</h1>
@@ -728,6 +780,8 @@ export function LogsPage() {
           type="button"
           className={`${styles.tabItem} ${activeTab === 'logs' ? styles.tabActive : ''}`}
           onClick={() => setActiveTab('logs')}
+          aria-pressed={activeTab === 'logs'}
+          title={`${t('logs.log_content')} (1)`}
         >
           {t('logs.log_content')}
         </button>
@@ -738,6 +792,8 @@ export function LogsPage() {
             setFullscreenLogs(false);
             setActiveTab('errors');
           }}
+          aria-pressed={activeTab === 'errors'}
+          title={`${t('logs.error_logs_modal_title')} (2)`}
         >
           {t('logs.error_logs_modal_title')}
         </button>
@@ -770,6 +826,8 @@ export function LogsPage() {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={t('logs.search_placeholder')}
                       className={styles.searchInput}
+                      type="search"
+                      data-shortcut-search
                       rightElement={
                         searchQuery ? (
                           <button
@@ -779,10 +837,10 @@ export function LogsPage() {
                             title="Clear"
                             aria-label="Clear"
                           >
-                            <IconX size={16} />
+                            <IconX size={14} />
                           </button>
                         ) : (
-                          <IconSearch size={16} className={styles.searchIcon} />
+                          <IconSearch size={14} className={styles.searchIcon} />
                         )
                       }
                     />
@@ -804,18 +862,14 @@ export function LogsPage() {
                       }
                     >
                       <span className={styles.filterPanelButtonContent}>
-                        <IconSlidersHorizontal size={16} />
+                        <IconSlidersHorizontal size={14} />
                         <span>{t('logs.filter_panel_title')}</span>
                         {structuredFilterCount > 0 && (
                           <span className={styles.filterPanelCount}>
                             {t('logs.filter_panel_active_count', { count: structuredFilterCount })}
                           </span>
                         )}
-                        {structuredFiltersExpanded ? (
-                          <IconChevronUp size={16} />
-                        ) : (
-                          <IconChevronDown size={16} />
-                        )}
+                        <ShortcutKeys keys={['F']} />
                       </span>
                     </Button>
                   </div>
@@ -909,7 +963,7 @@ export function LogsPage() {
                 onChange={setHideManagementLogs}
                 label={
                   <span className={styles.switchLabel}>
-                    <IconEyeOff size={16} />
+                    <IconEyeOff size={14} />
                     {t('logs.hide_management_logs', { prefix: MANAGEMENT_API_PREFIX })}
                   </span>
                 }
@@ -921,11 +975,11 @@ export function LogsPage() {
                 label={
                   <span
                     className={styles.switchLabel}
-                    title={t('logs.show_raw_logs_hint', {
+                    title={`${t('logs.show_raw_logs_hint', {
                       defaultValue: 'Show original log text for easier multi-line copy',
-                    })}
+                    })} (V)`}
                   >
-                    <IconCode size={16} />
+                    <IconCode size={14} />
                     {t('logs.show_raw_logs', { defaultValue: 'Show raw logs' })}
                   </span>
                 }
@@ -940,7 +994,7 @@ export function LogsPage() {
                   className={styles.actionButton}
                 >
                   <span className={styles.buttonContent}>
-                    <IconRefreshCw size={16} />
+                    <IconRefreshCw size={14} />
                     {t('logs.refresh_button')}
                   </span>
                 </Button>
@@ -950,7 +1004,7 @@ export function LogsPage() {
                   disabled={autoRefreshDisabled}
                   label={
                     <span className={styles.switchLabel}>
-                      <IconTimer size={16} />
+                      <IconTimer size={14} />
                       {t('logs.auto_refresh')}
                     </span>
                   }
@@ -963,7 +1017,7 @@ export function LogsPage() {
                   className={styles.actionButton}
                 >
                   <span className={styles.buttonContent}>
-                    <IconDownload size={16} />
+                    <IconDownload size={14} />
                     {t('logs.download_button')}
                   </span>
                 </Button>
@@ -975,7 +1029,7 @@ export function LogsPage() {
                   className={styles.actionButton}
                 >
                   <span className={styles.buttonContent}>
-                    <IconTrash2 size={16} />
+                    <IconTrash2 size={14} />
                     {t('logs.clear_button')}
                   </span>
                 </Button>
@@ -985,12 +1039,12 @@ export function LogsPage() {
                   onClick={() => setFullscreenLogs((prev) => !prev)}
                   className={styles.actionButton}
                   aria-pressed={fullscreenLogs}
-                  title={
+                  title={`${
                     fullscreenLogs ? t('logs.exit_fullscreen_button') : t('logs.fullscreen_button')
-                  }
+                  } (M)`}
                 >
                   <span className={styles.buttonContent}>
-                    {fullscreenLogs ? <IconMinimize2 size={16} /> : <IconMaximize2 size={16} />}
+                    {fullscreenLogs ? <IconMinimize2 size={14} /> : <IconMaximize2 size={14} />}
                     {fullscreenLogs
                       ? t('logs.exit_fullscreen_button')
                       : t('logs.fullscreen_button')}
@@ -1032,6 +1086,7 @@ export function LogsPage() {
                 ) : (
                   <div className={styles.logList}>
                     {parsedVisibleLines.map((line, index) => {
+                      const rowProps = logLineNav.getRowProps(String(logState.visibleFrom + index));
                       const rowClassNames = [styles.logRow];
                       if (line.level === 'warn') rowClassNames.push(styles.rowWarn);
                       if (line.level === 'error' || line.level === 'fatal')
@@ -1039,6 +1094,7 @@ export function LogsPage() {
                       return (
                         <div
                           key={`${logState.visibleFrom + index}-${line.raw}`}
+                          {...rowProps}
                           className={rowClassNames.join(' ')}
                           onDoubleClick={() => {
                             void copyLogLine(line.raw);
@@ -1150,6 +1206,34 @@ export function LogsPage() {
             ) : (
               <EmptyState title={t('logs.empty_title')} description={t('logs.empty_desc')} />
             )}
+            {!loading && !fullscreenLogs && logState.buffer.length > 0 && (
+              <div className={styles.hints} aria-hidden="true">
+                {!showRawLogs && (
+                  <>
+                    <span className={styles.hint}>
+                      <ShortcutKeys keys={['J', 'K']} />
+                      {t('logs.kb_navigate')}
+                    </span>
+                    <span className={styles.hint}>
+                      <ShortcutKeys keys={['↵']} />
+                      {t('logs.kb_copy')}
+                    </span>
+                  </>
+                )}
+                <span className={styles.hint}>
+                  <ShortcutKeys keys={['F']} />
+                  {t('logs.filter_panel_title')}
+                </span>
+                <span className={styles.hint}>
+                  <ShortcutKeys keys={['V']} />
+                  {t('logs.show_raw_logs', { defaultValue: 'Show raw logs' })}
+                </span>
+                <span className={styles.hint}>
+                  <ShortcutKeys keys={['M']} />
+                  {t('logs.fullscreen_button')}
+                </span>
+              </div>
+            )}
           </Card>
         )}
 
@@ -1188,7 +1272,11 @@ export function LogsPage() {
                 ) : (
                   <div className="item-list">
                     {errorLogs.map((item) => (
-                      <div key={item.name} className="item-row">
+                      <div
+                        key={item.name}
+                        {...errorLogNav.getRowProps(item)}
+                        className={`item-row ${styles.errorRow}`}
+                      >
                         <div className="item-meta">
                           <div className="item-title">{item.name}</div>
                           <div className="item-subtitle">
@@ -1206,7 +1294,7 @@ export function LogsPage() {
                             disabled={disableControls}
                           >
                             <span className={styles.buttonContent}>
-                              <IconEye size={16} />
+                              <IconEye size={14} />
                               {t('logs.error_logs_open')}
                             </span>
                           </Button>

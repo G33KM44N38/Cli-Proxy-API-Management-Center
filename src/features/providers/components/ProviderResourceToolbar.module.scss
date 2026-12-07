@@ -24,9 +24,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-md);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
   color: var(--text-secondary);
@@ -49,25 +49,31 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 11px;
-  border-radius: var(--radius-md);
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
   cursor: pointer;
   transition:
     background-color $transition-fast,
     border-color $transition-fast;
 
   &:hover:not(:disabled) {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
+    border-color: var(--border-hover);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 }
@@ -75,15 +81,15 @@
 .filterPanel {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  left: 0;
   min-width: 220px;
   max-width: 320px;
   z-index: $z-dropdown;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
+  background: var(--floating-surface);
+  border: 0;
   border-radius: var(--radius-md);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  padding: 8px;
+  box-shadow: var(--floating-shadow);
+  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -97,17 +103,18 @@
 }
 
 .filterToolbarBtn {
-  padding: 3px 9px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  border: 0;
+  background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
   }
 
   &:disabled {
@@ -136,7 +143,7 @@
 
 .filterItem {
   padding: 4px 6px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
 
   &:hover {
     background: var(--bg-tertiary);
@@ -145,6 +152,6 @@
 
 .filterItemLabel {
   font-family: $font-mono;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   word-break: break-all;
 }

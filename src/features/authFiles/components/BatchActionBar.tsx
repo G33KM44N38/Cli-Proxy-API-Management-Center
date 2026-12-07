@@ -198,8 +198,9 @@ export function BatchActionBar(props: BatchActionBarProps) {
             {t('auth_files.batch_disable')}
           </Button>
           <Button
-            variant="danger"
+            variant="ghost"
             size="sm"
+            className={styles.dangerGhost}
             onClick={onDelete}
             disabled={disableControls || selectionCount === 0}
           >

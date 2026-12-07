@@ -26,7 +26,7 @@
     transform var(--dur-press, 160ms) var(--ease-out-strong, ease-out);
 
   &:active {
-    transform: scale(0.99);
+    transform: none;
   }
 }
 
@@ -56,14 +56,11 @@
 }
 
 .modelType {
-  font-family: $font-mono;
   font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-tertiary);
   padding: 1px 6px;
-  border-radius: $radius-full;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--border-color);
 }
 
@@ -74,7 +71,7 @@
   color: var(--failure-badge-text);
   background: var(--failure-badge-bg);
   border: 1px solid var(--failure-badge-border);
-  border-radius: $radius-full;
+  border-radius: var(--radius-xs);
   padding: 1px 7px;
   white-space: nowrap;
 }

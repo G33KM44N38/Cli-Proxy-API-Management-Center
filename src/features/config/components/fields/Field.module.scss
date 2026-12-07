@@ -7,63 +7,58 @@
 
 .fieldsRoot {
   :global(.form-group) {
-    gap: 7px;
+    gap: 6px;
     margin-bottom: 0;
   }
 
   :global(.form-group > label) {
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
   }
 
   :global(.input) {
-    min-height: 42px;
-    border-radius: 10px;
-    background: var(--bg-secondary);
-    border-color: var(--border-color);
+    min-height: 30px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-base);
     box-shadow: none;
-    transition:
-      border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-      background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-      box-shadow var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
-  }
-
-  :global(.input:focus) {
-    background: var(--bg-primary);
-    border-color: var(--text-primary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-primary) 12%, transparent);
   }
 
   :global(textarea.input) {
-    min-height: 112px;
+    min-height: 96px;
   }
 
   :global(.hint) {
-    color: var(--text-secondary);
-    font-size: 12px;
-    line-height: 1.55;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
   }
 
   :global(.error-box) {
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
   }
 
   :global(.item-list) {
-    gap: 8px;
+    gap: 0;
     margin-top: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
   }
 
   :global(.item-row) {
-    border-radius: 10px;
-    padding: 12px;
+    border: 0;
+    border-radius: 0;
+    padding: 8px 12px;
     background: transparent;
-    border-color: var(--border-color);
+  }
+
+  :global(.item-row + .item-row) {
+    border-top: 1px solid var(--border-color);
   }
 
   :global(.item-row .item-meta) {
-    gap: 4px;
+    gap: 2px;
   }
 
   :global(.item-row .item-actions) {
@@ -72,58 +67,41 @@
 
   :global(.pill) {
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: transparent;
     color: var(--text-secondary);
   }
 }
 
-/* ---------- 开关行 ---------- */
+/* ---------- Toggle row: label + description left, switch right, hairline separated ---------- */
 
 .toggleRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
-  min-height: 74px;
-  padding: 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: transparent;
-  transition:
-    border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-    background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
-
-  @include mobile {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .toggleRow:hover {
-    border-color: var(--border-hover);
-    background: color-mix(in srgb, var(--bg-tertiary) 40%, transparent);
-  }
+  min-height: 44px;
+  padding: 8px 0;
 }
 
 .toggleCopy {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
   min-width: 0;
 }
 
 .toggleTitle {
   color: var(--text-primary);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .toggleDescription {
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.55;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
 }
 
 /* ---------- 布局原语 ---------- */
@@ -131,10 +109,20 @@
 .fieldGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
+  gap: 12px 16px;
 
   @include mobile {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A grid made only of toggle rows reads as one hairline-separated settings list. */
+.fieldGrid:has(> .fieldAnchor > .toggleRow):not(:has(> .fieldAnchor > :not(.toggleRow))) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+
+  > .fieldAnchor + .fieldAnchor {
+    border-top: 1px solid var(--border-color);
   }
 }
 
@@ -193,17 +181,17 @@
   align-items: center;
   gap: 4px;
   padding: 1px 5px;
-  border: 1px solid var(--amber-30);
-  border-radius: 5px;
-  background: var(--amber-10);
-  color: var(--amber-text);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
   font-weight: 600;
   text-decoration: none;
   vertical-align: baseline;
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: var(--amber-30);
+    background: var(--bg-hover);
     text-decoration: none;
   }
 }
@@ -215,16 +203,16 @@
 }
 
 .fieldHighlightActive {
-  border-radius: 10px;
-  animation: config-field-highlight 1.8s ease-out;
+  border-radius: var(--radius-sm);
+  animation: config-field-highlight 1.6s ease-out;
 }
 
 @keyframes config-field-highlight {
   0% {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-primary) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent);
   }
   55% {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-primary) 32%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
   }
   100% {
     box-shadow: 0 0 0 3px transparent;
@@ -237,29 +225,29 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
+  padding: 12px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
 }
 
 .groupHeader {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
 }
 
 .groupTitle {
   margin: 0;
   color: var(--text-primary);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .groupDescription {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -269,15 +257,14 @@
 .fieldShell {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
 
 .fieldLabel {
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
 }
 
 .fieldControl {
@@ -285,7 +272,7 @@
 }
 
 .fieldHint {
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -297,42 +284,20 @@
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding: 0 8px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-/* ---------- 响应式 ---------- */
-
-@include mobile {
-  .group,
-  .toggleRow {
-    padding: 14px;
-  }
-}
-
-@media (max-width: 380px) {
-  .group,
-  .toggleRow {
-    padding: 12px;
-  }
+  min-height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
 }
 
 /* ---------- 无障碍 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .fieldsRoot :global(.input),
-  .toggleRow {
-    transition: none;
-  }
-
   .fieldHighlightActive {
     animation: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-primary) 32%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
   }
 }

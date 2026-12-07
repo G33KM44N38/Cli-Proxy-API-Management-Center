@@ -18,6 +18,8 @@ import {
   IconShield,
 } from '@/components/ui/icons';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
+import { useListKeyboardNav } from '@/hooks/useListKeyboardNav';
+import { isEditableTarget, isPlainKey } from '@/utils/keyboardShortcuts';
 import { pluginStoreApi } from '@/services/api';
 import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
 import { getErrorMessage, isRecord } from '@/utils/helpers';
@@ -442,7 +444,7 @@ function PluginInstallOptionsModal({
           ) : null}
         </div>
         <div className={styles.installDialogActions}>
-          <Button variant="ghost" onClick={handleClose} disabled={installing}>
+          <Button variant="secondary" onClick={handleClose} disabled={installing}>
             {t('common.cancel')}
           </Button>
           <Button
@@ -830,7 +832,7 @@ export function PluginStorePage() {
     const actionTitle = missingAuth ? t('plugin_store.auth_required_hint') : undefined;
 
     return (
-      <article key={entryKey} className={styles.card}>
+      <article key={entryKey} className={styles.card} {...getRowProps(entry)}>
         <div className={styles.cardHeader}>
           <div className={styles.logoBox} aria-hidden="true">
             <StoreCardLogo src={logo} />
@@ -983,6 +985,33 @@ export function PluginStorePage() {
     );
   };
 
+  const { getRowProps } = useListKeyboardNav({
+    items: visiblePlugins,
+    getKey: getStoreEntryKey,
+    onOpen: (entry: PluginStoreEntry) => {
+      const missingAuth = entry.authRequired && !entry.authConfigured;
+      if (entry.installed && !entry.updateAvailable) {
+        navigate('/plugins');
+        return;
+      }
+      if (connected && !missingAuth && !installingKey) handleInstall(entry);
+    },
+  });
+
+  // F cycles the status filter chips.
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !isPlainKey(event) || event.shiftKey) return;
+      if (isEditableTarget(event.target) || document.querySelector('[aria-modal="true"]')) return;
+      if (event.key.toLowerCase() !== 'f' || statusFilters.length === 0) return;
+      event.preventDefault();
+      const index = statusFilters.findIndex((item) => item.key === statusFilter);
+      setStatusFilter(statusFilters[(index + 1) % statusFilters.length].key);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  });
+
   return (
     <div className={styles.page}>
       {/* ── Page Header ── */}
@@ -1086,7 +1115,8 @@ export function PluginStorePage() {
           onChange={(event) => setFilter(event.target.value)}
           placeholder={t('plugin_store.search_placeholder')}
           aria-label={t('plugin_store.search_label')}
-          rightElement={<IconSearch size={16} />}
+          rightElement={<IconSearch size={14} />}
+          data-shortcut-search
         />
         <Button
           variant="secondary"
@@ -1095,7 +1125,7 @@ export function PluginStorePage() {
           disabled={!connected || loading}
           loading={loading}
         >
-          <IconRefreshCw size={16} />
+          <IconRefreshCw size={14} />
           {t('plugin_store.refresh')}
         </Button>
       </div>
@@ -1111,6 +1141,7 @@ export function PluginStorePage() {
             }`}
             onClick={() => setStatusFilter(item.key)}
             aria-pressed={statusFilter === item.key}
+            title={`${item.label} (F)`}
           >
             {item.label}
             <span className={styles.filterChipCount}>{item.count}</span>

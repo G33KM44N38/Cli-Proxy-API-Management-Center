@@ -7,9 +7,11 @@ import { useRevealGroup } from '@/hooks/motion';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
 import { useVisualConfig } from '@/hooks/useVisualConfig';
 import { useAuthStore, useNotificationStore, useThemeStore } from '@/stores';
+import { isEditableTarget, isModKey, isPlainKey, moveIndex } from '@/utils/keyboardShortcuts';
 import {
   CONFIG_MODE_STORAGE_KEY,
   CONFIG_SECTION_STORAGE_KEY,
+  CONFIG_TAB_IDS,
   LEGACY_EDITOR_MODE_STORAGE_KEY,
   configPanelDomId,
   configTabDomId,
@@ -257,6 +259,34 @@ export function ConfigPage() {
     hasVisualModeError ||
     hasVisualValidationErrors;
 
+  // Page shortcuts: Mod+S saves pending changes, J/K (or arrows) walk the section list
+  // (arrow keys are handled by the focused tablist itself).
+  const saveShortcutRef = useRef<() => void>(() => {});
+  saveShortcutRef.current = () => {
+    if (!saveDisabled) void doc.handleSave();
+  };
+  useEffect(() => {
+    if (!isCurrentLayer) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      if (isModKey(event, 's')) {
+        event.preventDefault();
+        saveShortcutRef.current();
+        return;
+      }
+      if (mode !== 'visual' || !isPlainKey(event) || isEditableTarget(event.target)) return;
+      const key = event.key.toLowerCase();
+      const delta = key === 'j' ? 1 : key === 'k' ? -1 : 0;
+      if (!delta) return;
+      event.preventDefault();
+      const index = CONFIG_TAB_IDS.indexOf(activeSection);
+      handleSectionChange(CONFIG_TAB_IDS[moveIndex(index, delta, CONFIG_TAB_IDS.length)]);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeSection, handleSectionChange, isCurrentLayer, mode]);
+
   const sectionProps = {
     values: visualValues,
     validationErrors: visualValidationErrors,
@@ -321,8 +351,8 @@ export function ConfigPage() {
       </div>
 
       {mode === 'visual' ? (
-        <>
-          <div className={styles.tabsRow} data-reveal>
+        <div className={styles.layout}>
+          <nav className={styles.sidebar} data-reveal>
             <ConfigTabs
               active={activeSection}
               errorCounts={errorCounts}
@@ -330,7 +360,7 @@ export function ConfigPage() {
               disabled={doc.saving || doc.loading}
               onChange={handleSectionChange}
             />
-          </div>
+          </nav>
           <div
             className={styles.panel}
             role="tabpanel"
@@ -339,7 +369,7 @@ export function ConfigPage() {
           >
             {renderActiveSection()}
           </div>
-        </>
+        </div>
       ) : (
         <SourcePanel
           search={sourceSearch}

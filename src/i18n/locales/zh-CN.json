@@ -826,7 +826,12 @@
     "iflow_oauth_status_error": "认证失败:",
     "iflow_oauth_start_error": "启动 iFlow OAuth 失败:",
     "iflow_oauth_polling_error": "检查认证状态失败:",
-    "remote_access_disabled": "远程访问不支持此登录方式，请从本地 (localhost) 访问"
+    "remote_access_disabled": "远程访问不支持此登录方式，请从本地 (localhost) 访问",
+    "kb_navigate": "在提供商间移动",
+    "kb_start": "开始登录",
+    "gallery_meta": "选择一个提供商，通过 OAuth 登录或导入凭证。",
+    "gallery_label": "登录提供商",
+    "recommended_short": "推荐"
   },
   "stats": {
     "success": "成功",
@@ -901,7 +906,9 @@
     "search_empty_desc": "尝试更换关键字或清空筛选条件。",
     "double_click_copy_hint": "双击复制日志原文",
     "copy_success": "已复制日志原文",
-    "copy_failed": "复制失败"
+    "copy_failed": "复制失败",
+    "kb_navigate": "在日志行间移动",
+    "kb_copy": "复制该行"
   },
   "config_management": {
     "title": "配置面板",
@@ -1284,7 +1291,9 @@
     "weekday_wed": "三",
     "weekday_thu": "四",
     "weekday_fri": "五",
-    "weekday_sat": "六"
+    "weekday_sat": "六",
+    "kb_navigate": "在账号间移动",
+    "kb_refresh": "刷新账号"
   },
   "plugin_management": {
     "title": "插件管理",

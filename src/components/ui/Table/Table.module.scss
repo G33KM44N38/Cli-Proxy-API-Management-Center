@@ -3,7 +3,7 @@
 
 .wrap {
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-primary);
 }
@@ -21,14 +21,15 @@
 }
 
 .head {
-  background: var(--muted-bg);
+  background: var(--bg-primary);
 
   th {
-    color: var(--muted-foreground);
+    color: var(--text-tertiary);
     font-weight: 500;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     text-align: left;
-    padding: 10px 14px;
+    height: 32px;
+    padding: 0 12px;
     border-bottom: 1px solid var(--border-color);
     vertical-align: middle;
   }
@@ -46,18 +47,27 @@
   transition: background-color $transition-fast;
 
   td {
-    padding: 12px 14px;
+    height: 36px;
+    padding: 6px 12px;
     border-bottom: 1px solid var(--border-color);
-    vertical-align: top;
-    line-height: 1.5;
+    vertical-align: middle;
+    line-height: 1.4;
   }
 
   &:hover td {
-    background: color-mix(in srgb, var(--accent-bg) 50%, transparent);
+    background: var(--bg-hover);
   }
 
   &.selected td {
-    background: var(--primary-8);
+    background: var(--selection-bg);
+  }
+
+  &[data-kb-active='true'] td {
+    background: var(--bg-tertiary);
+  }
+
+  &[data-kb-active='true'] td:first-child {
+    box-shadow: inset 2px 0 0 var(--accent);
   }
 }
 

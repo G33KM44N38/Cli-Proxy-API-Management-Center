@@ -145,15 +145,16 @@ export function AutocompleteInput({
             style={{
               position: 'absolute',
               top: 'calc(100% + 4px)',
+              padding: 4,
               left: 0,
               right: 0,
               zIndex: 1000,
-              backgroundColor: 'var(--bg-secondary)',
-              border: '1px solid var(--border-color)',
+              backgroundColor: 'var(--floating-surface)',
+              border: '1px solid var(--border-primary)',
               borderRadius: 'var(--radius-md)',
-              maxHeight: 200,
+              maxHeight: 240,
               overflowY: 'auto',
-              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+              boxShadow: 'var(--floating-shadow)',
             }}
           >
             {filteredOptions.map((opt, index) => (
@@ -161,20 +162,21 @@ export function AutocompleteInput({
                 key={`${opt.value}-${index}`}
                 onClick={() => handleSelect(opt.value)}
                 style={{
-                  padding: '8px 12px',
+                  padding: '6px 8px',
+                  borderRadius: 'var(--radius-sm)',
                   cursor: 'pointer',
                   backgroundColor:
                     index === highlightedIndex ? 'var(--bg-tertiary)' : 'transparent',
                   color: 'var(--text-primary)',
                   display: 'flex',
                   flexDirection: 'column',
-                  fontSize: '0.9rem',
+                  fontSize: 'var(--font-size-base)',
                 }}
                 onMouseEnter={() => setHighlightedIndex(index)}
               >
-                <span style={{ fontWeight: 500 }}>{opt.value}</span>
+                <span style={{ fontWeight: 400 }}>{opt.value}</span>
                 {opt.label && opt.label !== opt.value && (
-                  <span style={{ fontSize: '0.85em', color: 'var(--text-secondary)' }}>
+                  <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-tertiary)' }}>
                     {opt.label}
                   </span>
                 )}

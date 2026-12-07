@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useInterval } from '@/hooks/useInterval';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
+import { useListKeyboardNav } from '@/hooks/useListKeyboardNav';
+import { isEditableTarget, isPlainKey } from '@/utils/keyboardShortcuts';
 import { useRevealOnScroll } from '@/hooks/motion';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
 import { Button } from '@/components/ui/Button';
@@ -30,7 +32,6 @@ import { OAuthExcludedCard } from '@/features/authFiles/components/OAuthExcluded
 import { OAuthModelAliasCard } from '@/features/authFiles/components/OAuthModelAliasCard';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
 import { VaultHeader } from '@/features/authFiles/components/VaultHeader';
-import { VaultPulse } from '@/features/authFiles/components/VaultPulse';
 import { invalidateAuthFileDerivedCaches } from '@/features/authFiles/cacheInvalidation';
 import {
   buildWildcardSearch,
@@ -57,9 +58,9 @@ import styles from './AuthFilesPage.module.scss';
 
 const DEFAULT_REGULAR_PAGE_SIZE = 9;
 const DEFAULT_COMPACT_PAGE_SIZE = 12;
-const SKELETON_CARD_COUNT = 6;
-/** 首屏卡片级联入场总预算，与 useRevealGroup 同一 360ms 语汇。 */
-const CARD_ENTRANCE_BUDGET_MS = 360;
+const SKELETON_ROW_COUNT = 6;
+/** Total budget for the one-shot first-render row cascade. */
+const CARD_ENTRANCE_BUDGET_MS = 160;
 
 const resolveStatusFilterMode = (
   problemOnly: boolean,
@@ -192,7 +193,7 @@ export function AuthFilesPage() {
   const disabledOnly = statusFilterMode === 'disabled';
   const enabledOnly = statusFilterMode === 'enabled';
 
-  /* ---------- uiState 水合与持久化（localStorage key/形状与旧版完全一致） ---------- */
+  /* ---------- uiState hydration and persistence (same localStorage key/shape as before) ---------- */
 
   useEffect(() => {
     const persistedCompactMode = readPersistedAuthFilesCompactMode();
@@ -329,7 +330,7 @@ export function AuthFilesPage() {
       if (!Number.isFinite(parsed)) return;
 
       const rounded = Math.round(parsed);
-      // 超出 [MIN, MAX] 时不提交（clamp 后不等于原值即越界）
+      // Out of [MIN, MAX] (clamp changes the value): do not commit
       if (clampCardPageSize(rounded) !== rounded) return;
 
       setCurrentModePageSize(rounded);
@@ -352,7 +353,7 @@ export function AuthFilesPage() {
     setPage(1);
   }, []);
 
-  /* ---------- 数据加载：首载前台（骨架屏），此后一律后台（不清空网格） ---------- */
+  /* ---------- Data loading: first load in foreground (skeleton), then background ---------- */
 
   const initialLoadDoneRef = useRef(false);
 
@@ -377,7 +378,7 @@ export function AuthFilesPage() {
     isCurrentLayer ? 240_000 : null
   );
 
-  /* ---------- 过滤 / 排序 / 分页 memos ---------- */
+  /* ---------- Filter / sort / pagination memos ---------- */
 
   const existingTypes = useMemo(() => {
     const types = new Set<string>(['all']);
@@ -467,15 +468,14 @@ export function AuthFilesPage() {
     batchStatusUpdating ||
     selectedHasStatusUpdating;
 
-  /* ---------- 头部遥测计数 ---------- */
+  /* ---------- Header counts ---------- */
 
   const activeCount = useMemo(() => files.filter((file) => file.disabled !== true).length, [files]);
   const problemCount = useMemo(() => files.filter(isProblemAuthFile).length, [files]);
 
-  /* ---------- 首屏卡片一次性级联入场 ----------
-   * 首批数据渲染后立即翻转 cardsAnimated；已挂载的卡片在挂载时捕获过
-   * 自己的延迟（AuthFileCard 内 useState 初始化），不受后续 null 影响，
-   * 而过滤/翻页/轮询新挂载的卡片拿到 null——不重播。 */
+  /* ---------- One-shot first-render row cascade ----------
+   * Flip cardsAnimated after the first data render; mounted rows keep the delay
+   * they captured, rows mounted later (filter, paging, polling) get null and do not replay. */
 
   const [cardsAnimated, setCardsAnimated] = useState(false);
   const enableCardEntrance = !cardsAnimated && isCurrentLayer && !loading && pageItems.length > 0;
@@ -490,7 +490,7 @@ export function AuthFilesPage() {
     return Math.round((index / (pageItems.length - 1)) * CARD_ENTRANCE_BUDGET_MS);
   };
 
-  /* ---------- 杂项 ---------- */
+  /* ---------- Misc ---------- */
 
   const copyTextWithNotification = useCallback(
     async (text: string) => {
@@ -560,16 +560,46 @@ export function AuthFilesPage() {
 
   const oauthSectionRef = useRevealOnScroll<HTMLDivElement>();
 
+  /* ---------- Keyboard: J/K rows, Enter details, X select, C upload ---------- */
+
+  const listNav = useListKeyboardNav({
+    items: pageItems,
+    getKey: getQuotaCacheKey,
+    onOpen: (file) => {
+      if (!disableControls) openPrefixProxyEditor(file);
+    },
+    enabled: isCurrentLayer,
+  });
+  const activeFile = useMemo(
+    () =>
+      listNav.activeKey === null
+        ? null
+        : (pageItems.find((file) => getQuotaCacheKey(file) === listNav.activeKey) ?? null),
+    [listNav.activeKey, pageItems]
+  );
+
+  useEffect(() => {
+    if (!isCurrentLayer) return undefined;
+    const handler = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return;
+      if (!isPlainKey(event) || event.shiftKey || isEditableTarget(event.target)) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      const key = event.key.toLowerCase();
+      if (key === 'c') {
+        if (disableControls || uploading) return;
+        event.preventDefault();
+        handleUploadClick();
+      } else if (key === 'x' && activeFile && !isRuntimeOnlyAuthFile(activeFile)) {
+        event.preventDefault();
+        toggleSelect(activeFile.name);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [activeFile, disableControls, handleUploadClick, isCurrentLayer, toggleSelect, uploading]);
+
   const isFirstRunEmpty = !loading && files.length === 0 && !error;
   const isNoResults = !loading && files.length > 0 && pageItems.length === 0;
-
-  const gridClasses = [
-    styles.grid,
-    compactMode ? styles.gridCompact : '',
-    activeQuotaFilter ? styles.gridQuota : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
 
   return (
     <div className={styles.page}>
@@ -592,8 +622,6 @@ export function AuthFilesPage() {
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
-
-      <VaultPulse files={files} statusBarCache={statusBarCache} />
 
       <section className={styles.workbench} aria-label={t('auth_files.title_section')}>
         <ProviderTabs
@@ -648,9 +676,13 @@ export function AuthFilesPage() {
         )}
 
         {loading ? (
-          <div className={gridClasses} aria-hidden="true">
-            {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={206} rounded={14} />
+          <div className={styles.list} aria-hidden="true">
+            {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+              <div key={index} className={styles.skeletonRow}>
+                <Skeleton width={16} height={16} rounded={4} />
+                <Skeleton width={96} height={12} rounded={4} />
+                <Skeleton width="38%" height={12} rounded={4} />
+              </div>
             ))}
           </div>
         ) : isFirstRunEmpty ? (
@@ -683,7 +715,7 @@ export function AuthFilesPage() {
             }
           />
         ) : (
-          <div className={gridClasses}>
+          <div className={styles.list} role="list" aria-label={t('auth_files.title_section')}>
             {pageItems.map((file, index) => (
               <AuthFileCard
                 key={getQuotaCacheKey(file)}
@@ -705,6 +737,7 @@ export function AuthFilesPage() {
                 onDelete={handleDelete}
                 onToggleStatus={handleStatusToggle}
                 onToggleSelect={toggleSelect}
+                rowProps={listNav.getRowProps(file)}
               />
             ))}
           </div>

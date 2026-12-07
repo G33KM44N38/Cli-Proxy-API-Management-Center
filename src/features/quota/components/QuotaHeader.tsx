@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { IconRefreshCw } from '@/components/ui/icons';
+import { Button } from '@/components/ui/Button';
 import { useCountUp } from '@/hooks/motion';
 import styles from './QuotaHeader.module.scss';
 
@@ -13,11 +14,8 @@ export type QuotaHeaderProps = {
 };
 
 /**
- * 额度页头部：标题领衔 + ▍mono 遥测 meta 行 + 墨色药丸「刷新全部」。
- * 与凭证库头部同语汇（无 eyebrow —— ▍游标挂在 meta 行开头）。
- *
- * 入场：三处 `data-reveal` 交给页面壳的 useRevealGroup 统一编排
- * （标题 0ms → meta 70ms → 动作 140ms → tabs 210ms）。
+ * Quota page header: title, muted meta line and a secondary "refresh all" action.
+ * The three `data-reveal` nodes are sequenced by the page's useRevealGroup.
  */
 export function QuotaHeader(props: QuotaHeaderProps) {
   const { totalCount, loadedCount, attentionCount, refreshing, disableControls, onRefreshAll } =
@@ -55,15 +53,17 @@ export function QuotaHeader(props: QuotaHeaderProps) {
         </p>
       </div>
       <div className={styles.actions} data-reveal>
-        <button
-          type="button"
-          className={styles.primaryAction}
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={onRefreshAll}
           disabled={disableControls || refreshing}
         >
-          <IconRefreshCw size={14} className={refreshing ? styles.spinning : undefined} />
-          {t('quota_management.refresh_all_credentials')}
-        </button>
+          <span className={styles.buttonInner}>
+            <IconRefreshCw size={13} className={refreshing ? styles.spinning : undefined} />
+            {t('quota_management.refresh_all_credentials')}
+          </span>
+        </Button>
       </div>
     </header>
   );

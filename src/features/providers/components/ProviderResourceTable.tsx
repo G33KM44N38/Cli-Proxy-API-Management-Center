@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  IconAlertTriangle,
-  IconCheckCircle2,
-  IconEye,
-  IconPencil,
-  IconTrash2,
-} from '@/components/ui/icons';
+import { IconEye, IconPencil, IconTrash2 } from '@/components/ui/icons';
+import { useListKeyboardNav } from '@/hooks/useListKeyboardNav';
 import {
   Table,
   TableBody,
@@ -43,7 +38,9 @@ interface ProviderResourceTableProps {
   onToggleDisabled?: (resource: ProviderResource, disabled: boolean) => void;
 }
 
-const columnWidths = ['180px', '220px', '72px', '138px', '174px', '176px'];
+const columnWidths = ['200px', '240px', '96px', '170px', '200px', '148px'];
+
+const getResourceKey = (resource: ProviderResource) => resource.id;
 
 const isSponsorResource = (resource: ProviderResource): boolean =>
   isMultiProtocolSponsorBrand(resource.brand);
@@ -89,11 +86,16 @@ export function ProviderResourceTable({
   onToggleDisabled,
 }: ProviderResourceTableProps) {
   const { t } = useTranslation();
+  const { getRowProps } = useListKeyboardNav({
+    items: resources,
+    getKey: getResourceKey,
+    onOpen: onView,
+  });
 
   const renderMetric = (key: string, label: string, value: number) => (
     <span key={key} className={styles.metric}>
-      <span className={styles.metricLabel}>{label}</span>
       <span className={styles.metricValue}>{value}</span>
+      <span className={styles.metricLabel}>{label}</span>
     </span>
   );
 
@@ -144,14 +146,14 @@ export function ProviderResourceTable({
     if (r.disabled) {
       return (
         <span className={`${styles.statusBadge} ${styles.statusDisabled}`}>
-          <IconAlertTriangle size={14} />
+          <span className={styles.statusDot} aria-hidden="true" />
           {t('providersPage.status.disabled')}
         </span>
       );
     }
     return (
       <span className={`${styles.statusBadge} ${styles.statusActive}`}>
-        <IconCheckCircle2 size={14} />
+        <span className={styles.statusDot} aria-hidden="true" />
         {t('providersPage.status.active')}
       </span>
     );
@@ -221,7 +223,14 @@ export function ProviderResourceTable({
       <TableBody>
         {resources.map((resource) => {
           return (
-            <TableRow key={resource.id} selected={resource.id === selectedId}>
+            <TableRow
+              key={resource.id}
+              selected={resource.id === selectedId}
+              className={styles.row}
+              data-selected={resource.id === selectedId}
+              onClick={() => onView(resource)}
+              {...getRowProps(resource)}
+            >
               <TableCell>{renderPrimary(resource)}</TableCell>
               <TableCell>{renderBaseUrl(resource)}</TableCell>
               <TableCell>
@@ -234,22 +243,33 @@ export function ProviderResourceTable({
               <TableCell>{renderModelsSummary(resource)}</TableCell>
               <TableCell>
                 <div className={styles.statusCell}>
-                  {renderStatus(resource)}
+                  <div className={styles.statusLine}>
+                    {renderStatus(resource)}
+                    {usageByProvider && !isSponsorResource(resource)
+                      ? (() => {
+                          const stats = resolveTotalStats(resource, usageByProvider);
+                          return (
+                            <span className={styles.stats}>
+                              <span
+                                className={styles.statSuccess}
+                                title={`${t('stats.success')}: ${stats.success}`}
+                              >
+                                {stats.success}
+                              </span>
+                              <span className={styles.statSep}>/</span>
+                              <span
+                                className={styles.statFailure}
+                                title={`${t('stats.failure')}: ${stats.failure}`}
+                              >
+                                {stats.failure}
+                              </span>
+                            </span>
+                          );
+                        })()
+                      : null}
+                  </div>
                   {usageByProvider && !isSponsorResource(resource) ? (
                     <>
-                      {(() => {
-                        const stats = resolveTotalStats(resource, usageByProvider);
-                        return (
-                          <div className={styles.stats}>
-                            <span className={`${styles.statPill} ${styles.statSuccess}`}>
-                              {t('stats.success')}: {stats.success}
-                            </span>
-                            <span className={`${styles.statPill} ${styles.statFailure}`}>
-                              {t('stats.failure')}: {stats.failure}
-                            </span>
-                          </div>
-                        );
-                      })()}
                       <div className={styles.statusBarWrap}>
                         <ProviderStatusBar
                           statusData={resolveStatusBarData(resource, usageByProvider)}
@@ -260,15 +280,7 @@ export function ProviderResourceTable({
                   ) : null}
                 </div>
               </TableCell>
-              <TableCell
-                alignRight
-                className={[
-                  styles.actionsCell,
-                  resource.id === selectedId ? styles.actionsCellSelected : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
+              <TableCell alignRight className={styles.actionsCell}>
                 <div className={styles.actions}>
                   {onToggleDisabled ? (
                     <span className={styles.toggleWrap} onClick={(e) => e.stopPropagation()}>
@@ -294,7 +306,7 @@ export function ProviderResourceTable({
                       onView(resource);
                     }}
                   >
-                    <IconEye size={16} />
+                    <IconEye size={14} />
                   </button>
                   <button
                     type="button"
@@ -307,7 +319,7 @@ export function ProviderResourceTable({
                       onEdit(resource);
                     }}
                   >
-                    <IconPencil size={16} />
+                    <IconPencil size={14} />
                   </button>
                   <button
                     type="button"
@@ -320,7 +332,7 @@ export function ProviderResourceTable({
                       onDelete(resource);
                     }}
                   >
-                    <IconTrash2 size={16} />
+                    <IconTrash2 size={14} />
                   </button>
                 </div>
               </TableCell>

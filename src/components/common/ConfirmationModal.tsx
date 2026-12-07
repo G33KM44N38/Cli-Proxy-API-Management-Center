@@ -1,7 +1,9 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useNotificationStore } from '@/stores';
+import { isMacPlatform, isModKey, modKeyLabel } from '@/utils/keyboardShortcuts';
 
 export function ConfirmationModal() {
   const { t } = useTranslation();
@@ -10,6 +12,19 @@ export function ConfirmationModal() {
   const setConfirmationLoading = useNotificationStore((state) => state.setConfirmationLoading);
 
   const { isOpen, isLoading, options } = confirmation;
+  const confirmRef = useRef<() => void>(() => {});
+
+  // Cmd/Ctrl+Enter confirms, as in Linear dialogs.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handler = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' || !isModKey(event, 'enter')) return;
+      event.preventDefault();
+      confirmRef.current();
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [isOpen]);
 
   if (!isOpen || !options) {
     return null;
@@ -39,6 +54,10 @@ export function ConfirmationModal() {
     }
   };
 
+  confirmRef.current = () => {
+    if (!isLoading) void handleConfirm();
+  };
+
   const handleCancel = () => {
     if (isLoading) {
       return;
@@ -49,21 +68,36 @@ export function ConfirmationModal() {
     hideConfirmation();
   };
 
+  const confirmHint = `${modKeyLabel(isMacPlatform())}↵`;
+
   return (
-    <Modal open={isOpen} onClose={handleCancel} title={title} closeDisabled={isLoading}>
-      {typeof message === 'string' ? (
-        <p style={{ margin: '1rem 0' }}>{message}</p>
-      ) : (
-        <div style={{ margin: '1rem 0' }}>{message}</div>
-      )}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-        <Button variant="ghost" onClick={handleCancel} disabled={isLoading}>
-          {cancelText || t('common.cancel')}
-        </Button>
-        <Button variant={variant} onClick={handleConfirm} loading={isLoading}>
-          {confirmText || t('common.confirm')}
-        </Button>
-      </div>
+    <Modal
+      open={isOpen}
+      onClose={handleCancel}
+      title={title}
+      closeDisabled={isLoading}
+      width={440}
+      footer={
+        <>
+          <Button variant="secondary" size="sm" onClick={handleCancel} disabled={isLoading}>
+            {cancelText || t('common.cancel')}
+          </Button>
+          <Button
+            variant={variant}
+            size="sm"
+            onClick={handleConfirm}
+            loading={isLoading}
+            title={confirmHint}
+          >
+            {confirmText || t('common.confirm')}
+            <kbd className="confirmation-kbd" aria-hidden="true">
+              {confirmHint}
+            </kbd>
+          </Button>
+        </>
+      }
+    >
+      {typeof message === 'string' ? <p style={{ margin: 0 }}>{message}</p> : <div>{message}</div>}
     </Modal>
   );
 }

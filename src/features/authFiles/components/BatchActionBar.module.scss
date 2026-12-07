@@ -1,6 +1,6 @@
 @use '../../../styles/mixins' as *;
 
-/* 悬浮批量操作条：底部居中的玻璃工具栏（--content-center-x 对齐内容列中心） */
+/* Floating batch action bar, centered on the content column (--content-center-x). */
 
 .container {
   position: fixed;
@@ -18,14 +18,12 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  padding: 10px 14px;
-  border-radius: 16px;
-  --glass-blur: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-backdrop-filter);
-  box-shadow: var(--shadow-lg);
+  gap: 8px 12px;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--floating-surface);
+  box-shadow: var(--floating-shadow);
 }
 
 .left,
@@ -37,9 +35,8 @@
 }
 
 .count {
-  font-family: $font-mono;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--font-size-base);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   padding-right: 4px;
@@ -48,14 +45,19 @@
 
 .bar :global(.btn) {
   transition:
-    transform var(--dur-press, 160ms) var(--ease-out-strong, ease-out),
     background-color $transition-fast,
     border-color $transition-fast,
     color $transition-fast;
 }
 
-.bar :global(.btn:active:not(:disabled)) {
-  transform: scale(0.96);
+/* Quiet danger: ghost text that only turns red on hover/focus. */
+.dangerGhost:global(.btn) {
+  color: var(--text-secondary);
+
+  &:hover:not(:disabled) {
+    color: var(--error-color);
+    background: color-mix(in srgb, var(--error-color) 10%, transparent);
+  }
 }
 
 @include mobile {
@@ -77,9 +79,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bar :global(.btn) {
     transition: none;
-  }
-
-  .bar :global(.btn:active:not(:disabled)) {
-    transform: none;
   }
 }

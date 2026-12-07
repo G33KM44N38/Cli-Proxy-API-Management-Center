@@ -29,7 +29,7 @@ function GateLogo({ src }: { src: string }) {
   return src && !failed ? (
     <img src={src} alt="" onError={() => setFailed(true)} />
   ) : (
-    <IconPlug size={26} />
+    <IconPlug size={16} />
   );
 }
 
@@ -126,7 +126,7 @@ export function PluginInstallGateModal({
       <>
         {identity}
         <div className={styles.warningBanner}>
-          <IconAlertTriangle size={18} />
+          <IconAlertTriangle size={16} />
           <span>{t('plugin_store.gate_warning')}</span>
         </div>
         <ul className={styles.effects}>

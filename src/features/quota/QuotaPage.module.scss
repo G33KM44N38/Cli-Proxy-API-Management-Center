@@ -1,27 +1,21 @@
 @use '../../styles/mixins' as *;
 
-/* ============================================================
- * 额度页壳层：纯布局，视觉细节都在各组件的 colocated 模块里。
- * ============================================================ */
+/* Quota page shell: layout only; visuals live in the colocated component modules. */
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
   min-width: 0;
 }
 
-/* ---------- 工作区（tabs + 网格 + 分页） ---------- */
-
 .workbench {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
-
-/* tabs 与排序同一行：tabs 会自己横向滚动，所以排序固定不压缩。 */
 
 .tabsRow {
   display: flex;
@@ -37,7 +31,7 @@
 
 .sort {
   flex: 0 0 auto;
-  min-width: 148px;
+  min-width: 160px;
 }
 
 @include mobile {
@@ -52,48 +46,49 @@
 }
 
 .errorBanner {
-  font-size: 12.5px;
+  font-size: var(--font-size-sm);
   line-height: 1.5;
-  color: var(--danger-color);
-  background: var(--bg-error-light);
-  border: 1px solid var(--warning-border);
-  border-radius: 10px;
-  padding: 9px 12px;
+  color: var(--error-color);
+  background: color-mix(in srgb, var(--error-color) 10%, transparent);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
   overflow-wrap: anywhere;
 }
 
-/* ---------- 卡片网格 ----------
- * 列宽由 CSS 决定（不再用 JS 测量）：额度卡承载水位条，取 340px 下限，
- * 与认证文件页配额模式（.gridQuota）同一档。 */
-
+/* Card grid, also used by the dashboard account quotas section. */
 .grid {
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  align-items: stretch;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-items: start;
 }
-
-/* ---------- 分页 ---------- */
 
 .pagination {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
+  justify-content: flex-end;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .pageInfo {
-  font-family: $font-mono;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
   color: var(--text-tertiary);
   white-space: nowrap;
 }
 
-@include mobile {
-  .page {
-    gap: 16px;
-  }
+.hints {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: var(--font-size-xs);
+  color: var(--text-quaternary);
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

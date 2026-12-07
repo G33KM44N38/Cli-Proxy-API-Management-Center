@@ -17,11 +17,14 @@ export type ProviderTabsProps = {
   onChange: (type: string) => void;
 };
 
-/**
- * 提供商过滤 tabs：水平排布、移动端横向滚动。
- * 品牌色只出现在图标上，激活态是文字 + 2px 墨色下划线。
- */
-export function ProviderTabs({ types, counts, active, resolvedTheme, onChange }: ProviderTabsProps) {
+/** Provider filter tabs; horizontally scrollable on mobile, brand color only on icons. */
+export function ProviderTabs({
+  types,
+  counts,
+  active,
+  resolvedTheme,
+  onChange,
+}: ProviderTabsProps) {
   const { t } = useTranslation();
 
   return (
@@ -40,12 +43,12 @@ export function ProviderTabs({ types, counts, active, resolvedTheme, onChange }:
             onClick={() => onChange(type)}
           >
             {type === 'all' ? (
-              <IconFilterAll className={styles.tabGlyph} size={15} />
+              <IconFilterAll className={styles.tabGlyph} size={14} />
             ) : (
               <span
                 className={styles.tabIconWrap}
                 style={
-                  // 与 AI 提供商界面一致：Kimi 图标底座随主题切换颜色
+                  // Same as the AI providers page: Kimi's icon base follows the theme
                   isThemeSurfaceIconProvider(type)
                     ? { background: getThemeSurfaceIconBackground(resolvedTheme) }
                     : undefined
@@ -54,9 +57,7 @@ export function ProviderTabs({ types, counts, active, resolvedTheme, onChange }:
                 {iconSrc ? (
                   <img src={iconSrc} alt="" className={styles.tabIcon} />
                 ) : (
-                  <span className={styles.tabIconFallback}>
-                    {label.slice(0, 1).toUpperCase()}
-                  </span>
+                  <span className={styles.tabIconFallback}>{label.slice(0, 1).toUpperCase()}</span>
                 )}
               </span>
             )}

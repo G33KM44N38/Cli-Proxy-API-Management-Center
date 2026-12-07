@@ -31,13 +31,11 @@ export function ProviderCategoryList({ groups, activeBrand, onSelect }: Provider
         const total = group.resources.length;
         const activeCount = group.resources.filter((r) => !r.disabled).length;
         const logo = PROVIDER_LOGOS[group.id];
-        const itemClass = [
-          styles.item,
-          active ? styles.active : '',
-          group.id === 'kimi' ? styles.itemKimi : '',
-        ]
-          .filter(Boolean)
-          .join(' ');
+        const itemClass = [styles.item, active ? styles.active : ''].filter(Boolean).join(' ');
+        const countLabel = t('providersPage.categories.activeCount', {
+          active: activeCount,
+          total,
+        });
         const logoClassName = [
           styles.logo,
           logo?.transparent ? styles.logoTransparent : '',
@@ -63,6 +61,7 @@ export function ProviderCategoryList({ groups, activeBrand, onSelect }: Provider
             className={itemClass}
             onClick={() => onSelect(group.id)}
             aria-current={active ? 'page' : undefined}
+            title={countLabel}
           >
             <span className={styles.itemLeft}>
               {logo ? (
@@ -78,27 +77,13 @@ export function ProviderCategoryList({ groups, activeBrand, onSelect }: Provider
                   ) : null}
                 </>
               ) : null}
-              <span className={styles.itemText}>
-                <span className={styles.itemTitle}>
-                  {t(`providersPage.providerNames.${group.id}`)}
-                </span>
-                <span className={styles.itemSubtitle}>
-                  {t('providersPage.categories.activeCount', {
-                    active: activeCount,
-                    total,
-                  })}
-                </span>
+              <span className={styles.itemTitle}>
+                {t(`providersPage.providerNames.${group.id}`)}
               </span>
             </span>
-            <span
-              className={[
-                styles.badge,
-                total === 0 ? (group.id === 'kimi' ? styles.badgeKimi : styles.badgeAmber) : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              {total}
+            <span className={styles.badge}>
+              {total > 0 && activeCount < total ? `${activeCount}/${total}` : total}
+              <span className={styles.srOnly}>{countLabel}</span>
             </span>
           </button>
         );

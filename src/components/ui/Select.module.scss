@@ -16,12 +16,11 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-sm);
   background-color: var(--bg-primary);
-  box-shadow: var(--shadow);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
@@ -36,22 +35,19 @@
 
   &:focus {
     outline: none;
-    box-shadow:
-      var(--shadow),
-      0 0 0 3px rgba($primary-color, 0.18);
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring);
   }
 
   &[aria-expanded='true'] {
-    border-color: var(--primary-color);
-    box-shadow:
-      var(--shadow),
-      0 0 0 3px rgba($primary-color, 0.18);
+    border-color: var(--border-hover);
+    background-color: var(--bg-hover);
   }
 }
 
 .triggerSm {
-  height: 28px;
-  padding: 0 10px;
+  height: 26px;
+  padding: 0 6px 0 8px;
   font-size: 12px;
   box-shadow: none;
 }
@@ -68,9 +64,9 @@
 
 .triggerIcon {
   display: inline-flex;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: transform 120ms ease-out;
 
   [aria-expanded='true'] > & {
     transform: rotate(180deg);
@@ -79,46 +75,55 @@
 
 .dropdown {
   position: fixed;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
-  padding: 6px;
-  box-shadow: var(--shadow-lg);
+  background: var(--floating-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  box-shadow: var(--floating-shadow);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-height: 240px;
+  gap: 1px;
+  max-height: 280px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
 
 .option {
-  padding: 8px 12px;
-  border-radius: $radius-md;
-  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: none;
   background: transparent;
   color: var(--text-primary);
   cursor: pointer;
   text-align: left;
   font-size: 13px;
-  font-weight: 500;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  font-weight: 400;
+  transition: background-color 80ms ease-out;
   flex-shrink: 0;
 
   &:hover {
-    background: var(--bg-secondary);
+    background: var(--bg-hover);
   }
 }
 
 .optionActive {
-  border-color: rgba($primary-color, 0.5);
-  background: rgba($primary-color, 0.1);
-  font-weight: 600;
+  color: var(--text-primary);
+  font-weight: 500;
+
+  &::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: var(--accent);
+  }
 }
 
 .optionHighlighted {
-  background: var(--bg-secondary);
+  background: var(--bg-tertiary);
 }

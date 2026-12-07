@@ -8,6 +8,7 @@
  */
 
 import { useState, type CSSProperties } from 'react';
+import type { ListRowProps } from '@/hooks/useListKeyboardNav';
 import { useTranslation } from 'react-i18next';
 import { IconRefreshCw } from '@/components/ui/icons';
 import type { ResolvedTheme } from '@/types';
@@ -38,6 +39,8 @@ export type QuotaCardProps = {
   entranceDelayMs?: number | null;
   onRefresh: () => void;
   onReset: () => void;
+  /** Keyboard navigation props from useListKeyboardNav (J/K focus, Enter refreshes). */
+  rowProps?: ListRowProps;
 };
 
 export function QuotaCard(props: QuotaCardProps) {
@@ -50,6 +53,7 @@ export function QuotaCard(props: QuotaCardProps) {
     entranceDelayMs,
     onRefresh,
     onReset,
+    rowProps,
   } = props;
   const { t } = useTranslation();
   const adapter = QUOTA_ADAPTERS[entry.type];
@@ -80,6 +84,7 @@ export function QuotaCard(props: QuotaCardProps) {
 
   return (
     <article
+      {...rowProps}
       className={`${styles.card} ${mountEntranceDelayMs === null ? '' : styles.cardEnter}`}
       style={entranceStyle}
     >
@@ -102,6 +107,32 @@ export function QuotaCard(props: QuotaCardProps) {
         <span className={styles.fileName} title={displayName}>
           {displayName}
         </span>
+        {status !== 'idle' && (
+          <div className={styles.actionRow}>
+            {showReset && (
+              <button
+                type="button"
+                className={styles.actionPill}
+                onClick={onReset}
+                disabled={!canRefresh || loading || resetting}
+                title={t('codex_quota.reset_button')}
+              >
+                <IconRefreshCw size={12} className={resetting ? styles.spinning : undefined} />
+                {t('codex_quota.reset_button')}
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.actionPill}
+              onClick={onRefresh}
+              disabled={isQuotaRefreshDisabled(canRefresh, loading, resetting)}
+              title={t('auth_files.quota_refresh_hint')}
+            >
+              <IconRefreshCw size={12} className={loading ? styles.spinning : undefined} />
+              {t('auth_files.quota_refresh_single')}
+            </button>
+          </div>
+        )}
       </header>
 
       <div className={styles.body}>
@@ -112,7 +143,7 @@ export function QuotaCard(props: QuotaCardProps) {
             onClick={onRefresh}
             disabled={!canRefresh}
           >
-            <IconRefreshCw size={15} aria-hidden="true" className={styles.idleGlyph} />
+            <IconRefreshCw size={13} aria-hidden="true" className={styles.idleGlyph} />
             <span className={styles.idleHint}>{t(`${adapter.i18nPrefix}.idle`)}</span>
           </button>
         ) : loading ? (
@@ -135,33 +166,6 @@ export function QuotaCard(props: QuotaCardProps) {
           <div className={styles.idleHint}>{t(`${adapter.i18nPrefix}.idle`)}</div>
         )}
       </div>
-
-      {status !== 'idle' && (
-        <footer className={styles.actionRow}>
-          {showReset && (
-            <button
-              type="button"
-              className={styles.actionPill}
-              onClick={onReset}
-              disabled={!canRefresh || loading || resetting}
-              title={t('codex_quota.reset_button')}
-            >
-              <IconRefreshCw size={13} className={resetting ? styles.spinning : undefined} />
-              {t('codex_quota.reset_button')}
-            </button>
-          )}
-          <button
-            type="button"
-            className={styles.actionPill}
-            onClick={onRefresh}
-            disabled={isQuotaRefreshDisabled(canRefresh, loading, resetting)}
-            title={t('auth_files.quota_refresh_hint')}
-          >
-            <IconRefreshCw size={13} className={loading ? styles.spinning : undefined} />
-            {t('auth_files.quota_refresh_single')}
-          </button>
-        </footer>
-      )}
     </article>
   );
 }

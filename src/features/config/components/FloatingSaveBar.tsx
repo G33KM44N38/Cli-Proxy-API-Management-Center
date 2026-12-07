@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { animate } from 'motion/mini';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { IconCheck } from '@/components/ui/icons';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
+import { isMacPlatform, modKeyLabel } from '@/utils/keyboardShortcuts';
 import { prefersReducedMotion } from '@/hooks/motion';
 import { useActionBarHeightVar } from '@/hooks/useActionBarHeightVar';
 import type { ConfigStatusTone } from '../uiState';
@@ -12,7 +14,7 @@ import styles from './FloatingSaveBar.module.scss';
 const easeOutQuart = (progress: number) => 1 - (1 - progress) ** 4;
 const easeInCubic = (progress: number) => progress ** 3;
 const BASE_TRANSFORM = 'translateX(-50%)';
-const HIDDEN_TRANSFORM = 'translateX(-50%) translateY(56px)';
+const HIDDEN_TRANSFORM = 'translateX(-50%) translateY(12px)';
 
 export type FloatingSaveBarProps = {
   /** 有未保存修改时可见（与未保存离开守卫的 block 条件一致）。 */
@@ -88,7 +90,7 @@ export function FloatingSaveBar(props: FloatingSaveBarProps) {
           el,
           { transform: [HIDDEN_TRANSFORM, BASE_TRANSFORM], opacity: [0, 1] },
           {
-            duration: 0.28,
+            duration: 0.16,
             ease: easeOutQuart,
             onComplete: () => {
               el.style.transform = BASE_TRANSFORM;
@@ -112,7 +114,7 @@ export function FloatingSaveBar(props: FloatingSaveBarProps) {
         animationRef.current = animate(
           el,
           { transform: [BASE_TRANSFORM, HIDDEN_TRANSFORM], opacity: [1, 0] },
-          { duration: 0.22, ease: easeInCubic, onComplete: finishExit }
+          { duration: 0.12, ease: easeInCubic, onComplete: finishExit }
         );
       }
     }
@@ -147,7 +149,7 @@ export function FloatingSaveBar(props: FloatingSaveBarProps) {
         <div className={styles.actionsGroup}>
           <button
             type="button"
-            className={styles.ghostAction}
+            className={`btn btn-ghost btn-sm ${styles.ghostAction}`}
             onClick={onDiscard}
             disabled={discardDisabled}
           >
@@ -155,12 +157,14 @@ export function FloatingSaveBar(props: FloatingSaveBarProps) {
           </button>
           <button
             type="button"
-            className={styles.savePill}
+            className={`btn btn-primary btn-sm ${styles.savePill}`}
             onClick={onSave}
             disabled={saveDisabled}
+            title={`${t('config_management.actions.save')} (${modKeyLabel(isMacPlatform())}S)`}
           >
-            {saving ? <LoadingSpinner size={14} /> : <IconCheck size={15} />}
+            {saving ? <LoadingSpinner size={14} /> : <IconCheck size={14} />}
             {t('config_management.actions.save')}
+            <ShortcutKeys keys={[modKeyLabel(isMacPlatform()), 'S']} />
           </button>
         </div>
       </div>

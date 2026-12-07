@@ -1,39 +1,39 @@
-@use '../../../styles/mixins' as *;
-@use '../../../styles/variables' as *;
+// Resource panel: one bordered container, compact header row, table flush inside.
 
 .panel {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  padding: 20px;
+  border-radius: var(--radius-lg);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  overflow: hidden;
 }
 
 .header {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .headerMain {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 
   @media (min-width: 768px) {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
+    gap: 16px;
   }
 }
 
 .headerToolbarRow {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
@@ -42,58 +42,50 @@
 .titleArea {
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
 }
 
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .titleLink {
   width: fit-content;
   max-width: 100%;
-  margin: -4px -6px;
-  padding: 4px 6px;
-  border-radius: var(--radius-md);
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
   color: inherit;
   text-decoration: none;
-  cursor: pointer;
 
-  &:hover {
-    .title,
-    .titleExternalIcon {
-      color: var(--text-primary);
-    }
-
-    .titleExternalIcon {
-      opacity: 1;
-      transform: translate(1px, -1px);
-    }
+  &:hover .titleExternalIcon {
+    color: var(--text-primary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 3px;
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 }
 
 .logo {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-md);
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
   object-fit: contain;
   flex-shrink: 0;
 }
 
 .logoThemeSurface {
-  background: #000;
-  padding: 5px;
-
-  [data-theme='dark'] & {
-    background: #fff;
-  }
+  box-sizing: border-box;
+  padding: 2px;
+  background: var(--text-primary);
 }
 
 .logoThemeDark {
@@ -117,100 +109,55 @@
 }
 
 .title {
-  font-size: 22px;
+  margin: 0;
+  font-size: var(--font-size-md);
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0;
-  letter-spacing: -0.005em;
+  white-space: nowrap;
 }
 
 .titleExternalIcon {
   flex-shrink: 0;
-  color: var(--muted-foreground);
-  opacity: 0.72;
-  transition:
-    color 0.16s ease,
-    opacity 0.16s ease,
-    transform 0.16s ease;
+  color: var(--text-tertiary);
+  transition: color var(--dur-hover) ease;
 }
 
 .sponsorLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  width: fit-content;
-  color: var(--text-primary);
-  margin-top: 10px;
-  padding: 8px 11px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
+  gap: 4px;
   max-width: min(520px, 100%);
-  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   text-decoration: none;
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease,
-    box-shadow 0.16s ease,
-    transform 0.16s ease;
+  border-radius: var(--radius-xs);
+  transition: color var(--dur-hover) ease;
 
   &:hover {
-    border-color: var(--border-hover);
-    background: var(--bg-hover);
-    transform: translateY(-1px);
+    color: var(--text-primary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 }
 
 .sponsorLinkEmphasis {
-  color: var(--amber-text);
-  border-color: color-mix(in srgb, var(--amber-color) 48%, var(--border-color));
-  background: color-mix(in srgb, var(--amber-color) 14%, var(--bg-primary));
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--amber-color) 18%, transparent);
+  color: var(--accent);
 
   &:hover {
-    border-color: color-mix(in srgb, var(--amber-color) 72%, var(--border-color));
-    background: color-mix(in srgb, var(--amber-color) 20%, var(--bg-primary));
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--amber-color) 18%, transparent);
-  }
-
-  &:focus-visible {
-    outline-color: var(--amber-color);
-  }
-}
-
-.sponsorLinkKimi {
-  color: color-mix(in srgb, #1783ff 82%, var(--text-primary));
-  border-color: color-mix(in srgb, #1783ff 48%, var(--border-color));
-  background: color-mix(in srgb, #1783ff 14%, var(--bg-primary));
-  box-shadow: 0 1px 0 color-mix(in srgb, #1783ff 18%, transparent);
-
-  &:hover {
-    border-color: color-mix(in srgb, #1783ff 72%, var(--border-color));
-    background: color-mix(in srgb, #1783ff 20%, var(--bg-primary));
-    box-shadow: 0 4px 12px color-mix(in srgb, #1783ff 18%, transparent);
-  }
-
-  &:focus-visible {
-    outline-color: #1783ff;
+    color: var(--accent-hover);
   }
 }
 
 .kimiPromo {
-  margin: 8px 0 0;
-  max-width: 100%;
-  color: var(--text-secondary);
-  font-size: 13px;
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
   line-height: 1.5;
-  white-space: nowrap;
 }
 
 .sponsorLinkText {
@@ -221,116 +168,147 @@
 .sponsorLinkIcon {
   flex-shrink: 0;
   color: currentColor;
-
-  .sponsorLink:hover & {
-    transform: translate(1px, -1px);
-  }
 }
 
 .searchWrap {
   position: relative;
   min-width: 0;
+  flex-shrink: 0;
 
   @media (min-width: 768px) {
-    width: 280px;
+    width: 260px;
   }
 }
 
 .searchInput {
   width: 100%;
-  height: 38px;
-  padding: 0 12px 0 38px;
-  border-radius: var(--radius-md);
+  height: 28px;
+  padding: 0 28px 0 28px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  background: var(--bg-primary);
+  background: var(--bg-secondary);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--font-size-base);
   box-sizing: border-box;
+  transition:
+    border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease;
 
   &::placeholder {
     color: var(--text-tertiary);
   }
 
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:hover {
+    border-color: var(--border-hover);
+  }
+
   &:focus {
     outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px var(--primary-10);
+    background: var(--bg-primary);
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring);
+  }
+
+  &:focus + .searchKbd,
+  &:not(:placeholder-shown) + .searchKbd {
+    display: none;
   }
 }
 
 .searchIcon {
   position: absolute;
   top: 50%;
-  left: 13px;
+  left: 9px;
   transform: translateY(-50%);
-  color: var(--muted-foreground);
+  color: var(--text-tertiary);
   pointer-events: none;
   display: inline-flex;
 }
 
+.searchKbd {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.tableSlot {
+  min-width: 0;
+
+  // Flush the shared table into this panel: the panel owns the border.
+  > div {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
 .empty {
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
   text-align: center;
-  color: var(--muted-foreground);
-  font-size: 14px;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-base);
 }
 
 .emptyAction {
-  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+
+  :global(kbd) {
+    height: 16px;
+    min-width: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
 }
 
 .emptyActionButton {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 13px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-sm);
   background: var(--bg-primary);
   color: var(--text-primary);
-  cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
-  line-height: 1.4;
   text-decoration: none;
   transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease,
-    box-shadow 0.16s ease;
+    background-color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease;
 
   &:hover {
     border-color: var(--border-hover);
-    background: var(--bg-hover);
+    background: var(--bg-tertiary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 }
 
 .emptyActionButtonEmphasis {
-  color: var(--amber-text);
-  border-color: color-mix(in srgb, var(--amber-color) 48%, var(--border-color));
-  background: color-mix(in srgb, var(--amber-color) 14%, var(--bg-primary));
-  font-weight: 600;
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--amber-color) 18%, transparent);
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
 
   &:hover {
-    border-color: color-mix(in srgb, var(--amber-color) 72%, var(--border-color));
-    background: color-mix(in srgb, var(--amber-color) 20%, var(--bg-primary));
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--amber-color) 18%, transparent);
-  }
-
-  &:focus-visible {
-    outline-color: var(--amber-color);
+    background: var(--accent-hover);
+    border-color: transparent;
   }
 }

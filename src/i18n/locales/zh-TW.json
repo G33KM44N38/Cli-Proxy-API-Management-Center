@@ -852,7 +852,12 @@
     "iflow_cookie_result_expired": "到期時間",
     "iflow_cookie_result_path": "儲存路徑",
     "iflow_cookie_result_type": "類型",
-    "remote_access_disabled": "遠端存取不支援此登入方式，請從本地（localhost）存取"
+    "remote_access_disabled": "遠端存取不支援此登入方式，請從本地（localhost）存取",
+    "kb_navigate": "在提供者間移動",
+    "kb_start": "開始登入",
+    "gallery_meta": "選擇一個提供者，透過 OAuth 登入或匯入憑證。",
+    "gallery_label": "登入提供者",
+    "recommended_short": "推薦"
   },
   "stats": {
     "success": "成功",
@@ -927,7 +932,9 @@
     "search_empty_desc": "嘗試更換關鍵字或清空篩選條件。",
     "double_click_copy_hint": "雙擊複製記錄原文",
     "copy_success": "已複製記錄原文",
-    "copy_failed": "複製失敗"
+    "copy_failed": "複製失敗",
+    "kb_navigate": "在日誌行間移動",
+    "kb_copy": "複製該行"
   },
   "config_management": {
     "title": "設定面板",
@@ -1310,7 +1317,9 @@
     "weekday_wed": "三",
     "weekday_thu": "四",
     "weekday_fri": "五",
-    "weekday_sat": "六"
+    "weekday_sat": "六",
+    "kb_navigate": "在帳號間移動",
+    "kb_refresh": "重新整理帳號"
   },
   "plugin_management": {
     "title": "插件管理",

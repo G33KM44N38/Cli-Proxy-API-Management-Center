@@ -17,8 +17,8 @@ interface PageTransitionProps {
 }
 
 // Premium personality: enter > exit, decelerate-in / accelerate-out.
-const VERTICAL_ENTER_DURATION = 0.36;
-const VERTICAL_EXIT_DURATION = 0.22;
+const VERTICAL_ENTER_DURATION = 0.16;
+const VERTICAL_EXIT_DURATION = 0.12;
 const VERTICAL_ENTER_DISTANCE = 28;
 const VERTICAL_EXIT_DISTANCE = 12;
 const REDUCED_MOTION_DURATION = 0.15;

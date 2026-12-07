@@ -1,22 +1,19 @@
 @use '../../../styles/mixins' as *;
 
 /* ============================================================
- * 额度卡片 body 的全页外衣（类型化契约见 features/quota/types.ts）。
+ * Full-page skin for quota card bodies (typed contract in features/quota/types.ts).
  *
- * 两段构成：
- * 1. 额度行 / 水位条 / Antigravity 分组 —— mono 遥测风，与紧凑外衣同族；
- * 2. 套餐徽章区（.codexPlan* 起至文件末尾）—— 从 pages/QuotaPage.module.scss
- *    第 429–1023 行逐字节搬迁的定稿资产（金卡 + Pro 20x 液态铂金，含暗色 /
- *    HDR / 减动效冻结帧 / 移动端降级）。**该区块禁止改动**：改配方等于重设计
- *    已验收的徽章，验证方式是与 git 历史做 diff（应为空）。
+ * Part 1: quota rows, 4px meters and Antigravity groups (Linear style, tabular numbers).
+ * Part 2: plan badge block (.codexPlan* to end of file) is a previously approved asset
+ * kept byte-identical; do not edit it.
  * ============================================================ */
 
-/* ---------- 额度行 ---------- */
+/* ---------- Quota rows ---------- */
 
 .quotaRow {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -30,37 +27,32 @@
 
 .quotaModel {
   min-width: 0;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   color: var(--text-secondary);
   @include text-ellipsis;
 }
 
-/* 遥测：mono + 等宽数字，刷新时数字不跳位 */
 .quotaMeta {
   display: inline-flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
-  font-family: $font-mono;
-  font-size: 11.5px;
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
 }
 
-/* 百分比穿墨色而非填充色 —— 文字不承担状态编码，颜色留给水位条 */
 .quotaPercent {
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
 .quotaReset {
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
-/* Countdown beside the absolute reset time. The separator is a pseudo-element
-   so the two spans stay independently styleable (the relative half turns
-   warning-coloured when this is the row that recovers first). */
+/* Countdown beside the absolute reset time; turns warning-coloured for the
+   row that recovers first. */
 .quotaResetRelative {
   color: var(--text-tertiary);
 
@@ -73,76 +65,58 @@
 
 .quotaResetRelativeSoon {
   color: var(--warning-text);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .quotaAmount {
-  font-family: $font-mono;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
 
 .quotaMessage {
-  font-family: $font-mono;
-  font-size: 11.5px;
+  font-size: var(--font-size-sm);
   line-height: 1.5;
   color: var(--text-tertiary);
-  text-align: center;
-  padding: 6px 4px;
+  padding: 4px 0;
 }
 
-/* ---------- 水位条（QuotaMeter）----------
- * 轨道退居背景（8% 墨色），填充按剩余量三档着色；
- * percent === null 时宽度为 0 —— 未知不着色。 */
+/* ---------- Meter (QuotaMeter): thin 4px track, fill colored by remaining amount ---------- */
 
 .quotaBar {
-  height: 6px;
-  border-radius: $radius-full;
-  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-tertiary);
   overflow: hidden;
 }
 
 .quotaBarFill {
   height: 100%;
-  border-radius: $radius-full;
-  /* 刷新时平滑重定向到新水位（可中断） */
-  transition: width 360ms var(--ease-out-strong, ease);
-  /* 数据到达是本页的高潮时刻：水位逐行铺开（每行 40ms 级差）。
-   * 走 scaleX 而非 width，避免与上面的 width 过渡互相抢夺同一属性。 */
-  transform-origin: left center;
-  animation: quota-meter-fill 480ms var(--ease-out-strong, ease-out) both;
-  animation-delay: calc(var(--meter-index, 0) * 40ms);
-}
-
-@keyframes quota-meter-fill {
-  from {
-    transform: scaleX(0);
-  }
+  border-radius: 2px;
+  transition: width 160ms ease-out;
 }
 
 .quotaBarFillHigh {
-  background: var(--viz-success);
+  background: var(--success-color);
 }
 
 .quotaBarFillMedium {
-  background: var(--quota-medium-color);
+  background: var(--warning-color);
 }
 
 .quotaBarFillLow {
-  background: var(--viz-failure);
+  background: var(--error-color);
 }
 
-/* ---------- Antigravity 分组 ---------- */
+/* ---------- Antigravity groups ---------- */
 
 .antigravityQuotaGroup {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 
   & + & {
-    margin-top: 3px;
-    padding-top: 9px;
-    border-top: 1px dashed color-mix(in srgb, var(--border-color) 80%, transparent);
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
   }
 }
 
@@ -154,16 +128,13 @@
 }
 
 .antigravityQuotaGroupTitle {
-  font-family: $font-mono;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   color: var(--text-tertiary);
 }
 
 .antigravityQuotaGroupDescription {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.4;
   color: var(--text-quaternary);
 }
@@ -186,7 +157,6 @@
 @media (prefers-reduced-motion: reduce) {
   .quotaBarFill {
     transition: none;
-    animation: none;
   }
 }
 

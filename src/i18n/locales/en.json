@@ -828,7 +828,12 @@
     "iflow_oauth_status_error": "Authentication failed:",
     "iflow_oauth_start_error": "Failed to start iFlow OAuth:",
     "iflow_oauth_polling_error": "Failed to check authentication status:",
-    "remote_access_disabled": "This login method is not available for remote access. Please access from localhost."
+    "remote_access_disabled": "This login method is not available for remote access. Please access from localhost.",
+    "kb_navigate": "Move between providers",
+    "kb_start": "Start login",
+    "gallery_meta": "Pick a provider to sign in with OAuth or import credentials.",
+    "gallery_label": "Login providers",
+    "recommended_short": "Recommended"
   },
   "stats": {
     "success": "Success",
@@ -903,7 +908,9 @@
     "search_empty_desc": "Try a different keyword or clear the filters.",
     "double_click_copy_hint": "Double-click to copy raw log line",
     "copy_success": "Log copied to clipboard",
-    "copy_failed": "Copy failed"
+    "copy_failed": "Copy failed",
+    "kb_navigate": "Move between lines",
+    "kb_copy": "Copy line"
   },
   "config_management": {
     "title": "Config Panel",
@@ -1286,7 +1293,9 @@
     "weekday_wed": "Wed",
     "weekday_thu": "Thu",
     "weekday_fri": "Fri",
-    "weekday_sat": "Sat"
+    "weekday_sat": "Sat",
+    "kb_navigate": "Move between accounts",
+    "kb_refresh": "Refresh account"
   },
   "plugin_management": {
     "title": "Plugin Management",

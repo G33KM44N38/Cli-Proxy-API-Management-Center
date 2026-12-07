@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
 import { IconLoader2, IconPlus, IconRefreshCw } from '@/components/ui/icons';
 import styles from './ProviderHeaderCard.module.scss';
 
@@ -29,68 +30,66 @@ export function ProviderHeaderCard({
   showNewAction = true,
   showSummary = true,
   newLabel,
-  variant,
   onRefresh,
   onNew,
 }: ProviderHeaderCardProps) {
   const { t } = useTranslation();
-  const cardClassName = [styles.card, variant === 'quickStart' ? styles.quickStartCard : '']
-    .filter(Boolean)
-    .join(' ');
+  const refreshLabel = isFetching
+    ? t('providersPage.actions.syncing')
+    : t('providersPage.actions.refresh');
+  const createLabel = newLabel ?? t('providersPage.actions.new');
 
   return (
-    <section className={cardClassName}>
-      <div className={styles.row}>
-        <div className={styles.titleArea}>
-          <h1 className={styles.title}>{title ?? t('providersPage.header.title')}</h1>
-        </div>
-        <div className={styles.actions}>
+    <section className={styles.card}>
+      <div className={styles.titleArea}>
+        <h1 className={styles.title}>{title ?? t('providersPage.header.title')}</h1>
+        {showSummary ? (
+          <p className={styles.meta}>
+            <span className={styles.metaStrong}>
+              {t('providersPage.header.activeResources', {
+                active: totalActive,
+                total: totalResources,
+              })}
+            </span>
+            <span className={styles.metaSep} aria-hidden="true">
+              ·
+            </span>
+            <span>{t('providersPage.header.providerFamilies', { count: providerFamilies })}</span>
+            <span className={styles.metaSep} aria-hidden="true">
+              ·
+            </span>
+            <span>{t('providersPage.header.updatedAt', { time: updatedAtLabel })}</span>
+          </p>
+        ) : null}
+      </div>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={onRefresh}
+          disabled={isFetching}
+          aria-label={refreshLabel}
+          title={`${refreshLabel} (R)`}
+        >
+          <span className={`${styles.btnIcon} ${isFetching ? styles.spin : ''}`.trim()}>
+            {isFetching ? <IconLoader2 size={14} /> : <IconRefreshCw size={14} />}
+          </span>
+          <span>{refreshLabel}</span>
+        </button>
+        {showNewAction ? (
           <button
             type="button"
-            className={`${styles.btn} ${styles.btnOutline}`}
-            onClick={onRefresh}
-            disabled={isFetching}
-            aria-label={
-              isFetching ? t('providersPage.actions.syncing') : t('providersPage.actions.refresh')
-            }
+            className={`btn btn-primary ${styles.primary}`}
+            onClick={onNew}
+            disabled={isNewDisabled}
+            title={`${createLabel} (C)`}
           >
-            <span className={`${styles.btnIcon} ${isFetching ? styles.spin : ''}`.trim()}>
-              {isFetching ? <IconLoader2 size={16} /> : <IconRefreshCw size={16} />}
-            </span>
-            <span>
-              {isFetching ? t('providersPage.actions.syncing') : t('providersPage.actions.refresh')}
-            </span>
+            <IconPlus size={14} />
+            <span>{createLabel}</span>
+            <ShortcutKeys keys={['C']} />
           </button>
-          {showNewAction ? (
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
-              onClick={onNew}
-              disabled={isNewDisabled}
-            >
-              <IconPlus size={16} />
-              <span>{newLabel ?? t('providersPage.actions.new')}</span>
-            </button>
-          ) : null}
-        </div>
+        ) : null}
       </div>
-
-      {showSummary ? (
-        <div className={styles.chips}>
-          <span className={`${styles.chip} ${styles.chipPrimary}`}>
-            {t('providersPage.header.activeResources', {
-              active: totalActive,
-              total: totalResources,
-            })}
-          </span>
-          <span className={styles.chip}>
-            {t('providersPage.header.providerFamilies', { count: providerFamilies })}
-          </span>
-          <span className={styles.chip}>
-            {t('providersPage.header.updatedAt', { time: updatedAtLabel })}
-          </span>
-        </div>
-      ) : null}
     </section>
   );
 }

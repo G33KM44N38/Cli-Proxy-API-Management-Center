@@ -1,4 +1,6 @@
-/* 凭证详情/编辑抽屉内容区 */
+@use '../../../styles/mixins' as *;
+
+/* Credential details/edit sheet content. */
 
 .editor {
   display: flex;
@@ -12,17 +14,17 @@
   gap: 8px;
   padding: 24px 0;
   justify-content: center;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
 .error {
-  font-size: 12.5px;
+  font-size: var(--font-size-sm);
   line-height: 1.5;
-  color: var(--danger-color);
-  background: var(--bg-error-light);
-  border: 1px solid var(--warning-border);
-  border-radius: 8px;
+  color: var(--error-color);
+  background: color-mix(in srgb, var(--error-color) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--error-color) 24%, transparent);
+  border-radius: var(--radius-md);
   padding: 8px 10px;
   overflow-wrap: anywhere;
 }
@@ -34,11 +36,8 @@
 }
 
 .label {
-  font-family: $font-mono;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   color: var(--text-tertiary);
 }
 
@@ -51,14 +50,14 @@
   line-height: 1.55;
   color: var(--text-secondary);
   background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
 
   &:focus {
     outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px var(--primary-10);
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring);
   }
 }
 
@@ -75,8 +74,8 @@
   line-height: 1.55;
   color: var(--text-secondary);
   background: var(--bg-secondary);
-  border: 1px dashed var(--border-hover);
-  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -89,8 +88,8 @@
 }
 
 .settingsLink {
-  color: var(--primary-color);
-  font-weight: 600;
+  color: var(--accent);
+  font-weight: 500;
   text-decoration: none;
 
   &:hover {
@@ -98,8 +97,8 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
     border-radius: 2px;
   }
 }

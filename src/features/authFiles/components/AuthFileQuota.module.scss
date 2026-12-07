@@ -25,7 +25,6 @@ $quota-font-size: 11.5px;
 }
 
 .quotaMessage {
-  font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 400;
   line-height: 1.5;
@@ -55,7 +54,7 @@ button.quotaMessageAction {
   font-size: $quota-font-size;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--danger-color);
+  color: var(--error-color);
   overflow-wrap: anywhere;
 }
 
@@ -106,14 +105,13 @@ button.quotaMessageAction {
   align-items: baseline;
   gap: 6px;
   flex-shrink: 0;
-  font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .quotaPercent {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -138,7 +136,6 @@ button.quotaMessageAction {
 }
 
 .quotaAmount {
-  font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -161,7 +158,7 @@ button.quotaMessageAction {
 }
 
 .quotaBarFillHigh {
-  background: var(--viz-success);
+  background: var(--success-color);
 }
 
 .quotaBarFillMedium {
@@ -169,7 +166,7 @@ button.quotaMessageAction {
 }
 
 .quotaBarFillLow {
-  background: var(--viz-failure);
+  background: var(--error-color);
 }
 
 /* ---------- 计划徽章（codexPlan*：antigravity/claude/xai 复用） ---------- */
@@ -197,16 +194,14 @@ button.quotaMessageAction {
 }
 
 .codexPlanValue {
-  font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 .premiumPlanValue {
-  font-family: $font-mono;
   font-size: $quota-font-size;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--amber-text);
 }
 
@@ -221,9 +216,8 @@ button.quotaMessageAction {
  * 浅色 #526379 对白底 6.1:1；深色提亮成银蓝。钢灰在 mono 文本里偏安静，
  * 但这正是该档的性格 —— 铂金的贵是冷的，吵的留给 amber。 */
 .elitePlanValue {
-  font-family: $font-mono;
   font-size: $quota-font-size;
-  font-weight: 650;
+  font-weight: 600;
   color: #526379;
 }
 
@@ -241,7 +235,7 @@ button.quotaMessageAction {
   & + & {
     margin-top: 3px;
     padding-top: 8px;
-    border-top: 1px dashed color-mix(in srgb, var(--border-color) 80%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--border-color) 80%, transparent);
   }
 }
 
@@ -253,11 +247,8 @@ button.quotaMessageAction {
 }
 
 .antigravityQuotaGroupTitle {
-  font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-tertiary);
 }
 
@@ -279,11 +270,8 @@ button.quotaMessageAction {
 }
 
 .codexResetCreditsTitle {
-  font-family: $font-mono;
   font-size: $quota-font-size;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-tertiary);
 }
 
@@ -314,7 +302,6 @@ button.quotaMessageAction {
 
 .codexResetCreditTime {
   flex-shrink: 0;
-  font-family: $font-mono;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
@@ -322,7 +309,7 @@ button.quotaMessageAction {
 .codexResetCreditsError {
   font-size: $quota-font-size;
   font-weight: 500;
-  color: var(--danger-color);
+  color: var(--error-color);
   overflow-wrap: anywhere;
 }
 

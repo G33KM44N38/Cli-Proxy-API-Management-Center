@@ -17,7 +17,8 @@ import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useNow } from '@/hooks/useNow';
-import { useRevealGroup } from '@/hooks/motion';
+import { useListKeyboardNav } from '@/hooks/useListKeyboardNav';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
 import { useAuthStore, useQuotaStore, useThemeStore } from '@/stores';
 import type { AuthFileItem, ResolvedTheme } from '@/types';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
@@ -73,8 +74,6 @@ export function QuotaPage() {
     () => readQuotaUiState()?.sortMode ?? 'default'
   );
   const [page, setPage] = useState(1);
-  // 页头 + tabs 的入场级联（标题 → meta → 动作 → tabs，级差 70ms）
-  const revealRef = useRevealGroup<HTMLDivElement>();
 
   const disableControls = connectionStatus !== 'connected';
 
@@ -277,6 +276,21 @@ export function QuotaPage() {
 
   const canUseActions = !disableControls && !loading && filesGeneration === sessionGeneration;
 
+  // J/K moves between quota entries; Enter refreshes the focused entry.
+  const getEntryKey = useCallback(
+    (entry: QuotaFileEntry) => `${entry.type}:${getQuotaCacheKey(entry.file)}`,
+    []
+  );
+  const { getRowProps } = useListKeyboardNav({
+    items: pageItems,
+    getKey: getEntryKey,
+    enabled: !loading,
+    onOpen: (entry) => {
+      if (!canUseActions || entry.file.disabled) return;
+      void refreshQuota(entry.file, QUOTA_ADAPTERS[entry.type]);
+    },
+  });
+
   /* ---------- 首屏卡片一次性级联入场 ----------
    * 首批数据渲染后立即翻转 cardsAnimated；已挂载的卡片在挂载时捕获过自己的
    * 延迟（QuotaCard 内 useState 初始化），后续切 tab/翻页/刷新新挂载的卡片
@@ -300,7 +314,7 @@ export function QuotaPage() {
   const isEmpty = !loading && filteredEntries.length === 0;
 
   return (
-    <div className={styles.page} ref={revealRef}>
+    <div className={styles.page}>
       <QuotaHeader
         totalCount={entries.length}
         loadedCount={loadedCount}
@@ -341,7 +355,7 @@ export function QuotaPage() {
         {loading ? (
           <div className={styles.grid} aria-hidden="true">
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={168} rounded={14} />
+              <Skeleton key={index} height={112} rounded={10} />
             ))}
           </div>
         ) : isEmpty ? (
@@ -377,8 +391,22 @@ export function QuotaPage() {
                 entranceDelayMs={cardEntranceDelay(index)}
                 onRefresh={() => void refreshQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
                 onReset={() => resetQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
+                rowProps={getRowProps(entry)}
               />
             ))}
+          </div>
+        )}
+
+        {!loading && pageItems.length > 0 && (
+          <div className={styles.hints} aria-hidden="true">
+            <span className={styles.hint}>
+              <ShortcutKeys keys={['J', 'K']} />
+              {t('quota_management.kb_navigate')}
+            </span>
+            <span className={styles.hint}>
+              <ShortcutKeys keys={['↵']} />
+              {t('quota_management.kb_refresh')}
+            </span>
           </div>
         )}
 

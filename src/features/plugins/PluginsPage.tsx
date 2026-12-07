@@ -17,14 +17,12 @@ import {
   IconTrash2,
 } from '@/components/ui/icons';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
+import { useListKeyboardNav } from '@/hooks/useListKeyboardNav';
+import { isEditableTarget, isPlainKey } from '@/utils/keyboardShortcuts';
 import { pluginsApi } from '@/services/api';
 import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
 import { getErrorMessage, isRecord } from '@/utils/helpers';
-import type {
-  PluginConfigField,
-  PluginListEntry,
-  PluginListResponse,
-} from '@/types';
+import type { PluginConfigField, PluginListEntry, PluginListResponse } from '@/types';
 import {
   buildPluginConfigDraft,
   buildPluginConfigPatch,
@@ -452,6 +450,37 @@ export function PluginsPage() {
 
   const savingConfig = Boolean(editingPlugin && mutatingID === editingPlugin.id);
 
+  const actionBusyForKeys = Boolean(mutatingID || openingConfigID || deletingID);
+  const { activeKey, getRowProps } = useListKeyboardNav({
+    items: visiblePlugins,
+    getKey: (plugin: PluginListEntry) => plugin.id,
+    onOpen: (plugin) => {
+      if (connected && !actionBusyForKeys) void openConfigSheet(plugin);
+    },
+    enabled: !editingPlugin,
+  });
+
+  // S opens the plugin store; E toggles the focused plugin.
+  useEffect(() => {
+    if (editingPlugin) return undefined;
+    const handler = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !isPlainKey(event) || event.shiftKey) return;
+      if (isEditableTarget(event.target) || document.querySelector('[aria-modal="true"]')) return;
+      const key = event.key.toLowerCase();
+      if (key === 's') {
+        event.preventDefault();
+        navigate('/plugin-store');
+      } else if (key === 'e' && activeKey && connected && !actionBusyForKeys) {
+        const plugin = visiblePlugins.find((item) => item.id === activeKey);
+        if (!plugin) return;
+        event.preventDefault();
+        void handleTogglePlugin(plugin, !plugin.enabled);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  });
+
   return (
     <div className={styles.page}>
       {/* ── Page Header ── */}
@@ -522,7 +551,8 @@ export function PluginsPage() {
           onChange={(event) => setFilter(event.target.value)}
           placeholder={t('plugin_management.search_placeholder')}
           aria-label={t('plugin_management.search_label')}
-          rightElement={<IconSearch size={16} />}
+          rightElement={<IconSearch size={14} />}
+          data-shortcut-search
         />
         <Button
           variant="secondary"
@@ -531,11 +561,16 @@ export function PluginsPage() {
           disabled={!connected || loading || Boolean(mutatingID || deletingID)}
           loading={loading}
         >
-          <IconRefreshCw size={16} />
+          <IconRefreshCw size={14} />
           {t('plugin_management.refresh')}
         </Button>
-        <Button variant="secondary" size="sm" onClick={() => navigate('/plugin-store')}>
-          <IconSidebarStore size={16} />
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => navigate('/plugin-store')}
+          title={`${t('plugin_store.title')} (S)`}
+        >
+          <IconSidebarStore size={14} />
           {t('plugin_store.title')}
         </Button>
       </div>
@@ -576,7 +611,7 @@ export function PluginsPage() {
             const author = plugin.metadata?.author;
 
             return (
-              <article key={plugin.id} className={styles.pluginRow}>
+              <article key={plugin.id} className={styles.pluginRow} {...getRowProps(plugin)}>
                 {/* Logo */}
                 <div className={styles.logoBox} aria-hidden="true">
                   <PluginCardLogo src={logo} />

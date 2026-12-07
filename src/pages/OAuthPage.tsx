@@ -5,6 +5,9 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { IconPlug } from '@/components/ui/icons';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
+import { useListKeyboardNav } from '@/hooks/useListKeyboardNav';
+import { isEditableTarget, isPlainKey } from '@/utils/keyboardShortcuts';
 import { useAuthStore, useNotificationStore, useThemeStore } from '@/stores';
 import { oauthApi, pluginsApi, type BuiltInOAuthProvider } from '@/services/api';
 import { vertexApi, type VertexImportResponse } from '@/services/api/vertex';
@@ -642,6 +645,46 @@ export function OAuthPage() {
     }
   };
 
+  const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
+
+  const selectProvider = (id: string) => {
+    setSelectedProviderId(id);
+    document
+      .getElementById(`oauth-provider-${id}`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+
+  const startProviderFlow = (provider: OAuthProviderCard) => {
+    selectProvider(provider.id);
+    const state = states[provider.id];
+    if (state?.polling || (provider.id === 'devin' && state?.state)) return;
+    void startAuth(provider.id);
+  };
+
+  // J/K or arrows move across provider tiles; Enter selects the tile and starts its flow.
+  const tileNav = useListKeyboardNav({
+    items: providerCards,
+    getKey: (provider: OAuthProviderCard) => provider.id,
+    onOpen: startProviderFlow,
+  });
+  const { activeKey: activeTileKey, setActiveKey: setActiveTileKey } = tileNav;
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (event.defaultPrevented || !isPlainKey(event) || isEditableTarget(event.target)) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      if (providerCards.length === 0) return;
+      const index = providerCards.findIndex((provider) => provider.id === activeTileKey);
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      const next = index < 0 ? 0 : Math.min(providerCards.length - 1, Math.max(0, index + delta));
+      event.preventDefault();
+      setActiveTileKey(providerCards[next].id);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [activeTileKey, providerCards, setActiveTileKey]);
+
   const renderOAuthProviderCard = (provider: OAuthProviderCard, featured = false) => {
     const state = states[provider.id] || {};
     const showKimiSignUp = featured && provider.kind === 'builtin' && provider.id === 'kimi';
@@ -660,185 +703,242 @@ export function OAuthPage() {
       .join(' ');
 
     return (
-      <Card
+      <div
         key={provider.id}
-        className={featured ? styles.featuredCard : undefined}
-        title={
-          <span className={styles.cardTitle}>
-            <OAuthProviderIcon provider={provider} theme={resolvedTheme} />
-            <span>{getProviderTitleText(provider)}</span>
-          </span>
-        }
-        extra={
-          showKimiSignUp ? (
-            <div className={styles.featuredActions}>
-              <Button
-                onClick={() =>
-                  window.open(
-                    getKimiAffiliateUrl(i18n.resolvedLanguage ?? i18n.language),
-                    '_blank',
-                    'noopener,noreferrer'
-                  )
-                }
-              >
-                {t('auth_login.kimi_sign_up_button')}
-              </Button>
-              <Button onClick={() => startAuth(provider.id)} loading={state.polling}>
-                {loginButtonLabel}
-              </Button>
-            </div>
-          ) : (
-            <Button
-              onClick={() => startAuth(provider.id)}
-              loading={state.polling}
-              disabled={provider.id === 'devin' && Boolean(state.state)}
-            >
-              {loginButtonLabel}
-            </Button>
-          )
-        }
+        id={`oauth-provider-${provider.id}`}
+        className={`${styles.detailWrap} ${
+          provider.id === selectedProviderId ? styles.detailSelected : ''
+        }`}
       >
-        <div className={styles.cardContent}>
-          <div className={featured ? styles.featuredHint : styles.cardHint}>
-            {getProviderText(provider, 'oauth_hint')}
-          </div>
-          {state.url && (
-            <div className={styles.authUrlBox}>
-              <div className={styles.authUrlLabel}>
-                {getProviderText(provider, 'oauth_url_label')}
-              </div>
-              <div className={styles.authUrlValue}>{state.url}</div>
-              <div className={styles.authUrlActions}>
-                <Button variant="secondary" size="sm" onClick={() => copyLink(state.url!)}>
-                  {getProviderText(provider, 'copy_link')}
-                </Button>
+        <Card
+          className={styles.detailCard}
+          title={
+            <span className={styles.cardTitle}>
+              <OAuthProviderIcon provider={provider} theme={resolvedTheme} />
+              <span>{getProviderTitleText(provider)}</span>
+            </span>
+          }
+          extra={
+            showKimiSignUp ? (
+              <div className={styles.featuredActions}>
                 <Button
                   variant="secondary"
-                  size="sm"
-                  onClick={() => window.open(state.url, '_blank', 'noopener,noreferrer')}
+                  onClick={() =>
+                    window.open(
+                      getKimiAffiliateUrl(i18n.resolvedLanguage ?? i18n.language),
+                      '_blank',
+                      'noopener,noreferrer'
+                    )
+                  }
                 >
-                  {getProviderText(provider, 'open_link')}
+                  {t('auth_login.kimi_sign_up_button')}
                 </Button>
-                {provider.id === 'devin' && state.state && (
+                <Button onClick={() => startAuth(provider.id)} loading={state.polling}>
+                  {loginButtonLabel}
+                </Button>
+              </div>
+            ) : (
+              <Button
+                onClick={() => startAuth(provider.id)}
+                loading={state.polling}
+                disabled={provider.id === 'devin' && Boolean(state.state)}
+              >
+                {loginButtonLabel}
+              </Button>
+            )
+          }
+        >
+          <div className={styles.cardContent}>
+            <div className={styles.cardHint}>{getProviderText(provider, 'oauth_hint')}</div>
+            {state.url && (
+              <div className={styles.authUrlBox}>
+                <div className={styles.authUrlLabel}>
+                  {getProviderText(provider, 'oauth_url_label')}
+                </div>
+                <div className={styles.authUrlValue}>{state.url}</div>
+                <div className={styles.authUrlActions}>
+                  <Button variant="secondary" size="sm" onClick={() => copyLink(state.url!)}>
+                    {getProviderText(provider, 'copy_link')}
+                  </Button>
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => cancelAuth(provider.id)}
-                    loading={state.cancelling}
+                    onClick={() => window.open(state.url, '_blank', 'noopener,noreferrer')}
                   >
-                    {t('auth_login.devin_oauth_cancel')}
+                    {getProviderText(provider, 'open_link')}
                   </Button>
+                  {provider.id === 'devin' && state.state && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => cancelAuth(provider.id)}
+                      loading={state.cancelling}
+                    >
+                      {t('auth_login.devin_oauth_cancel')}
+                    </Button>
+                  )}
+                </div>
+                {provider.id === 'devin' && state.state && state.status === 'error' && (
+                  <div className={styles.cardHintSecondary}>
+                    {t('auth_login.devin_oauth_retry_hint')}
+                  </div>
+                )}
+                {state.cancelError && (
+                  <div className="status-badge error">
+                    {t('auth_login.devin_oauth_cancel_error')} {state.cancelError}
+                  </div>
                 )}
               </div>
-              {provider.id === 'devin' && state.state && state.status === 'error' && (
-                <div className={styles.cardHintSecondary}>
-                  {t('auth_login.devin_oauth_retry_hint')}
-                </div>
-              )}
-              {state.cancelError && (
-                <div className="status-badge error">
-                  {t('auth_login.devin_oauth_cancel_error')} {state.cancelError}
-                </div>
-              )}
-            </div>
-          )}
-          {canSubmitCallback && (
-            <div className={styles.callbackSection}>
-              <Input
-                label={t(
-                  provider.id === 'xai'
-                    ? 'auth_login.xai_callback_label'
-                    : 'auth_login.oauth_callback_label'
-                )}
-                hint={t(
-                  provider.id === 'xai'
-                    ? 'auth_login.xai_callback_hint'
-                    : provider.id === 'devin'
-                      ? 'auth_login.devin_callback_hint'
-                      : 'auth_login.oauth_callback_hint'
-                )}
-                disabled={
-                  provider.id === 'devin' && (state.cancelling || state.status !== 'waiting')
-                }
-                value={state.callbackUrl || ''}
-                onChange={(e) =>
-                  updateProviderState(provider.id, {
-                    callbackUrl: e.target.value,
-                    callbackStatus: undefined,
-                    callbackError: undefined,
-                  })
-                }
-                placeholder={t(
-                  provider.id === 'xai'
-                    ? 'auth_login.xai_callback_placeholder'
-                    : provider.id === 'devin'
-                      ? 'auth_login.devin_callback_placeholder'
-                      : 'auth_login.oauth_callback_placeholder'
-                )}
-              />
-              <div className={styles.callbackActions}>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => submitCallback(provider.id)}
-                  loading={state.callbackSubmitting}
+            )}
+            {canSubmitCallback && (
+              <div className={styles.callbackSection}>
+                <Input
+                  label={t(
+                    provider.id === 'xai'
+                      ? 'auth_login.xai_callback_label'
+                      : 'auth_login.oauth_callback_label'
+                  )}
+                  hint={t(
+                    provider.id === 'xai'
+                      ? 'auth_login.xai_callback_hint'
+                      : provider.id === 'devin'
+                        ? 'auth_login.devin_callback_hint'
+                        : 'auth_login.oauth_callback_hint'
+                  )}
                   disabled={
                     provider.id === 'devin' && (state.cancelling || state.status !== 'waiting')
                   }
-                >
-                  {t('auth_login.oauth_callback_button')}
+                  value={state.callbackUrl || ''}
+                  onChange={(e) =>
+                    updateProviderState(provider.id, {
+                      callbackUrl: e.target.value,
+                      callbackStatus: undefined,
+                      callbackError: undefined,
+                    })
+                  }
+                  placeholder={t(
+                    provider.id === 'xai'
+                      ? 'auth_login.xai_callback_placeholder'
+                      : provider.id === 'devin'
+                        ? 'auth_login.devin_callback_placeholder'
+                        : 'auth_login.oauth_callback_placeholder'
+                  )}
+                />
+                <div className={styles.callbackActions}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => submitCallback(provider.id)}
+                    loading={state.callbackSubmitting}
+                    disabled={
+                      provider.id === 'devin' && (state.cancelling || state.status !== 'waiting')
+                    }
+                  >
+                    {t('auth_login.oauth_callback_button')}
+                  </Button>
+                </div>
+                {state.callbackStatus === 'success' && state.status === 'waiting' && (
+                  <div className="status-badge success">
+                    {t('auth_login.oauth_callback_status_success')}
+                  </div>
+                )}
+                {state.callbackStatus === 'error' && (
+                  <div className="status-badge error">
+                    {t('auth_login.oauth_callback_status_error')} {state.callbackError || ''}
+                  </div>
+                )}
+              </div>
+            )}
+            {state.status && state.status !== 'idle' && (
+              <div className={statusBadgeClassName}>
+                {state.status === 'success'
+                  ? getProviderText(provider, 'oauth_status_success')
+                  : state.status === 'error'
+                    ? `${getProviderText(provider, 'oauth_status_error')} ${state.error || ''}`
+                    : getProviderText(provider, 'oauth_status_waiting')}
+              </div>
+            )}
+            {state.status === 'success' && (
+              <div className={styles.successActions}>
+                <Button variant="secondary" size="sm" onClick={() => navigate('/auth-files')}>
+                  {t('auth_login.view_auth_files')}
                 </Button>
               </div>
-              {state.callbackStatus === 'success' && state.status === 'waiting' && (
-                <div className="status-badge success">
-                  {t('auth_login.oauth_callback_status_success')}
-                </div>
-              )}
-              {state.callbackStatus === 'error' && (
-                <div className="status-badge error">
-                  {t('auth_login.oauth_callback_status_error')} {state.callbackError || ''}
-                </div>
-              )}
-            </div>
-          )}
-          {state.status && state.status !== 'idle' && (
-            <div className={statusBadgeClassName}>
-              {state.status === 'success'
-                ? getProviderText(provider, 'oauth_status_success')
-                : state.status === 'error'
-                  ? `${getProviderText(provider, 'oauth_status_error')} ${state.error || ''}`
-                  : getProviderText(provider, 'oauth_status_waiting')}
-            </div>
-          )}
-          {state.status === 'success' && (
-            <div className={styles.successActions}>
-              <Button variant="secondary" size="sm" onClick={() => navigate('/auth-files')}>
-                {t('auth_login.view_auth_files')}
-              </Button>
-            </div>
-          )}
-        </div>
-      </Card>
+            )}
+          </div>
+        </Card>
+      </div>
     );
   };
 
-  const featuredProvider = providerCards.find((provider) => provider.id === 'kimi');
-  const otherOAuthProviders = providerCards.filter((provider) => provider.id !== 'kimi');
+  const tileStatus = (id: string) => {
+    const status = states[id]?.status;
+    if (status === 'waiting') return styles.dotWaiting;
+    if (status === 'success') return styles.dotSuccess;
+    if (status === 'error') return styles.dotError;
+    return '';
+  };
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.pageTitle}>{t('nav.oauth', { defaultValue: 'OAuth' })}</h1>
+      <header className={styles.header}>
+        <h1 className={styles.pageTitle}>{t('nav.oauth', { defaultValue: 'OAuth' })}</h1>
+        <p className={styles.pageMeta}>{t('auth_login.gallery_meta')}</p>
+      </header>
 
       <div className={styles.content}>
-        {featuredProvider && (
-          <section className={styles.providerSection}>
-            {renderOAuthProviderCard(featuredProvider, true)}
-          </section>
-        )}
+        <section className={styles.providerSection} aria-label={t('auth_login.gallery_label')}>
+          <div
+            className={styles.tileGrid}
+            role="listbox"
+            aria-label={t('auth_login.gallery_label')}
+          >
+            {providerCards.map((provider) => {
+              const rowProps = tileNav.getRowProps(provider);
+              const selected = provider.id === selectedProviderId;
+              const dotClass = tileStatus(provider.id);
+              return (
+                <button
+                  key={provider.id}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  {...rowProps}
+                  className={`${styles.tile} ${selected ? styles.tileSelected : ''}`}
+                  onClick={() => selectProvider(provider.id)}
+                  onDoubleClick={() => startProviderFlow(provider)}
+                >
+                  <span className={styles.tileIcon}>
+                    <OAuthProviderIcon provider={provider} theme={resolvedTheme} />
+                  </span>
+                  <span className={styles.tileName}>{getProviderTitleText(provider)}</span>
+                  {provider.id === 'kimi' && (
+                    <span className={styles.tileChip}>{t('auth_login.recommended_short')}</span>
+                  )}
+                  {dotClass && (
+                    <span className={`${styles.tileDot} ${dotClass}`} aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div className={styles.hints} aria-hidden="true">
+            <span className={styles.hint}>
+              <ShortcutKeys keys={['J', 'K']} />
+              {t('auth_login.kb_navigate')}
+            </span>
+            <span className={styles.hint}>
+              <ShortcutKeys keys={['↵']} />
+              {t('auth_login.kb_start')}
+            </span>
+          </div>
+        </section>
 
         <section className={styles.providerSection}>
           <div className={styles.providerList}>
-            {otherOAuthProviders.map((provider) => renderOAuthProviderCard(provider))}
+            {providerCards.map((provider) =>
+              renderOAuthProviderCard(provider, provider.id === 'kimi')
+            )}
           </div>
         </section>
 

@@ -28,8 +28,8 @@
 
 .statusBlock {
   width: 100%;
-  height: 6px;
-  border-radius: 2px;
+  height: 4px;
+  border-radius: 1px;
   transition:
     transform 0.15s ease,
     opacity 0.15s ease;
@@ -50,14 +50,14 @@
   bottom: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-size: 12px;
+  background: var(--floating-surface);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-size: var(--font-size-sm);
   line-height: 1.5;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--floating-shadow);
   z-index: $z-dropdown;
   pointer-events: none;
   color: var(--text-primary);
@@ -69,7 +69,7 @@
     left: 50%;
     transform: translateX(-50%);
     border: 5px solid transparent;
-    border-top-color: var(--bg-primary);
+    border-top-color: var(--floating-surface);
   }
 
   &::before {
@@ -79,7 +79,7 @@
     left: 50%;
     transform: translateX(-50%);
     border: 6px solid transparent;
-    border-top-color: var(--border-color);
+    border-top-color: transparent;
   }
 }
 
@@ -120,11 +120,11 @@
 }
 
 .tooltipSuccess {
-  color: var(--success-color, #22c55e);
+  color: var(--success-color);
 }
 
 .tooltipFailure {
-  color: var(--danger-color, #ef4444);
+  color: var(--error-color);
 }
 
 .tooltipRate {
@@ -136,9 +136,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  font-size: 12px;
-  font-weight: 600;
+  min-width: 40px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
   white-space: nowrap;
   padding: 2px 6px;
   border-radius: 4px;
@@ -148,13 +148,13 @@
 }
 
 .statusRateHigh {
-  color: var(--success-badge-text, #065f46);
-  background: var(--success-badge-bg, #d1fae5);
+  color: var(--success-badge-text);
+  background: var(--success-badge-bg);
 }
 
 .statusRateMedium {
-  color: var(--warning-text, #92400e);
-  background: var(--warning-bg, #fef3c7);
+  color: var(--warning-text);
+  background: var(--warning-bg);
 }
 
 .statusRateLow {

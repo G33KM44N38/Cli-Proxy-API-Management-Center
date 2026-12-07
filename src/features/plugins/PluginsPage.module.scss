@@ -6,7 +6,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 16px;
   width: 100%;
 }
 
@@ -15,21 +15,21 @@
 .pageHeader {
   display: flex;
   flex-direction: column;
-  gap: $spacing-sm;
+  gap: 4px;
 }
 
 .title {
   margin: 0;
   color: var(--text-primary);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .description {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: 14px;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-base);
   line-height: 1.5;
 }
 
@@ -37,21 +37,21 @@
 
 .errorBox,
 .warningBox {
-  padding: $spacing-md;
-  border-radius: $radius-md;
-  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
   line-height: 1.5;
 }
 
 .errorBox {
-  border: 1px solid var(--danger-color);
-  background: rgba($error-color, 0.1);
-  color: var(--danger-color);
+  border: 1px solid color-mix(in srgb, var(--error-color) 30%, transparent);
+  background: color-mix(in srgb, var(--error-color) 10%, transparent);
+  color: var(--error-color);
 }
 
 .warningBox {
-  border: 1px solid color-mix(in srgb, var(--warning-color, #c65746) 42%, var(--border-color));
-  background: color-mix(in srgb, var(--warning-color, #c65746) 9%, var(--bg-secondary));
+  border: 1px solid color-mix(in srgb, var(--warning-color) 30%, transparent);
+  background: color-mix(in srgb, var(--warning-color) 10%, transparent);
   color: var(--text-primary);
 }
 
@@ -60,11 +60,12 @@
 .statusBar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--border-color) 60%, transparent);
-  background: color-mix(in srgb, var(--bg-secondary) 60%, transparent);
+  gap: 16px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
   flex-wrap: wrap;
 }
 
@@ -74,38 +75,32 @@
   max-width: 100%;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  border-radius: $radius-full;
-  border: 1px solid color-mix(in srgb, var(--border-color) 50%, transparent);
-  background: color-mix(in srgb, var(--bg-primary) 56%, transparent);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
   white-space: nowrap;
 }
 
 .statusDot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .statusDotOn {
-  background: $success-color;
-  box-shadow: 0 0 6px rgba($success-color, 0.5);
+  background: var(--success-color);
 }
 
 .statusDotOff {
-  background: var(--text-tertiary);
+  background: var(--text-quaternary);
 }
 
 .statusLabel {
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
 .statusValue {
   color: var(--text-primary);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .statusPathValue {
@@ -115,12 +110,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: $font-mono;
+  font-size: var(--font-size-xs);
 }
 
 .statusDivider {
   width: 1px;
-  height: 20px;
-  background: color-mix(in srgb, var(--border-color) 60%, transparent);
+  height: 14px;
+  background: var(--border-color);
   flex-shrink: 0;
 
   @include mobile {
@@ -133,22 +130,22 @@
 .toolbar {
   display: flex;
   align-items: center;
-  gap: $spacing-sm;
+  gap: 8px;
 
   :global(.form-group) {
     flex: 1;
-    max-width: 480px;
+    max-width: 360px;
     margin: 0;
   }
 
   :global(.input) {
-    padding-right: 36px;
+    padding-right: 32px;
   }
 
   :global(.btn > span) {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   @include mobile {
@@ -166,47 +163,55 @@
 .pluginList {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
-  border-radius: $radius-lg;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: color-mix(in srgb, var(--border-color) 30%, transparent);
+  background: var(--bg-primary);
 }
 
 // ─── Plugin Row ─────────────────────────────────────────
 
 .pluginRow {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
+  grid-template-columns: 24px 1fr auto;
   align-items: center;
-  gap: $spacing-md;
-  padding: $spacing-md $spacing-lg;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px 8px 16px;
   background: var(--bg-primary);
-  transition: background-color $transition-fast;
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 120ms ease-out;
+
+  &:last-child {
+    border-bottom: none;
+  }
 
   &:hover {
     background: var(--bg-hover);
   }
 
+  &[data-kb-active='true'] {
+    background: var(--bg-tertiary);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
   @include mobile {
-    grid-template-columns: 36px 1fr;
+    grid-template-columns: 24px 1fr;
     grid-template-rows: auto auto;
-    gap: $spacing-sm;
-    padding: $spacing-md;
+    gap: 8px;
   }
 }
 
 .logoBox {
   display: inline-flex;
-  width: 40px;
-  height: 40px;
+  width: 24px;
+  height: 24px;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--border-color) 50%, transparent);
-  background: color-mix(in srgb, var(--bg-tertiary) 60%, transparent);
-  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
   flex-shrink: 0;
 
   img {
@@ -215,33 +220,32 @@
     object-fit: cover;
   }
 
-  @include mobile {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+  svg {
+    width: 14px;
+    height: 14px;
   }
 }
 
 .pluginInfo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .pluginName {
   display: flex;
   align-items: center;
-  gap: $spacing-sm;
+  gap: 8px;
   min-width: 0;
 
   h2 {
     min-width: 0;
     margin: 0;
     color: var(--text-primary);
-    font-size: 15px;
-    font-weight: 650;
-    line-height: 1.3;
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    line-height: 1.4;
     @include text-ellipsis;
   }
 }
@@ -249,16 +253,15 @@
 .pluginId {
   color: var(--text-tertiary);
   font-family: $font-mono;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   @include text-ellipsis;
 }
 
 .pluginMeta {
   display: flex;
   align-items: center;
-  gap: $spacing-sm;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-top: 2px;
 }
 
 .metaItem {
@@ -268,12 +271,12 @@
   align-items: center;
   gap: 4px;
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   white-space: nowrap;
 
   strong {
     color: var(--text-secondary);
-    font-weight: 600;
+    font-weight: 500;
   }
 }
 
@@ -281,13 +284,15 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-family: $font-mono;
+  font-size: var(--font-size-xs);
 }
 
 .metaDot {
-  width: 3px;
-  height: 3px;
+  width: 2px;
+  height: 2px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--text-tertiary) 50%, transparent);
+  background: var(--text-quaternary);
   flex-shrink: 0;
 }
 
@@ -296,7 +301,7 @@
 .badgeRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .badge,
@@ -304,36 +309,34 @@
 .badgeWarning,
 .badgeMuted {
   display: inline-flex;
-  min-height: 22px;
+  height: 18px;
   align-items: center;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.25;
+  border-radius: var(--radius-xs);
+  padding: 0 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .badge {
-  background: color-mix(in srgb, var(--bg-secondary) 82%, transparent);
-  border: 1px solid color-mix(in srgb, var(--border-color) 50%, transparent);
+  background: var(--bg-tertiary);
   color: var(--text-secondary);
 }
 
 .badgeSuccess {
-  background: rgba($success-color, 0.1);
-  border: 1px solid rgba($success-color, 0.2);
+  background: color-mix(in srgb, var(--success-color) 12%, transparent);
   color: var(--success-color);
 }
 
 .badgeWarning {
-  background: rgba($warning-color, 0.1);
-  border: 1px solid rgba($warning-color, 0.2);
+  background: color-mix(in srgb, var(--warning-color) 12%, transparent);
   color: var(--warning-color);
 }
 
 .badgeMuted {
-  background: color-mix(in srgb, var(--bg-secondary) 82%, transparent);
-  border: 1px solid color-mix(in srgb, var(--border-color) 40%, transparent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-color);
   color: var(--text-tertiary);
 }
 
@@ -346,7 +349,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: $spacing-sm;
+  gap: 6px;
   flex-shrink: 0;
 
   :global(.btn > span) {
@@ -364,31 +367,27 @@
 
 .iconLink {
   display: inline-flex;
-  min-height: 30px;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-md;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 600;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
   text-decoration: none;
   transition:
-    border-color $transition-fast,
-    background-color $transition-fast,
-    color $transition-fast;
+    background-color 120ms ease-out,
+    color 120ms ease-out;
 
   &:hover {
-    border-color: var(--primary-color);
     background: var(--bg-hover);
-    color: var(--primary-color);
+    color: var(--text-primary);
   }
-}
 
-.iconLink {
-  width: 30px;
-  flex: 0 0 auto;
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
 }
 
 // ─── Skeleton ───────────────────────────────────────────
@@ -396,52 +395,48 @@
 .skeletonRow {
   display: flex;
   align-items: center;
-  gap: $spacing-md;
-  padding: $spacing-md $spacing-lg;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 16px;
   background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-color);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.skeletonAvatar,
+.skeletonLine {
+  background: var(--bg-tertiary);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
 }
 
 .skeletonAvatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--bg-secondary) 86%, transparent) 25%,
-    color-mix(in srgb, var(--bg-hover) 70%, transparent) 37%,
-    color-mix(in srgb, var(--bg-secondary) 86%, transparent) 63%
-  );
-  background-size: 400% 100%;
-  animation: skeletonPulse 1.35s ease-in-out infinite;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
 
 .skeletonText {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   flex: 1;
 }
 
 .skeletonLine {
-  height: 14px;
-  border-radius: 4px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--bg-secondary) 86%, transparent) 25%,
-    color-mix(in srgb, var(--bg-hover) 70%, transparent) 37%,
-    color-mix(in srgb, var(--bg-secondary) 86%, transparent) 63%
-  );
-  background-size: 400% 100%;
-  animation: skeletonPulse 1.35s ease-in-out infinite;
+  height: 10px;
+  border-radius: var(--radius-xs);
 
   &:first-child {
-    width: 45%;
+    width: 30%;
   }
 
   &:last-child {
-    width: 70%;
-    height: 10px;
+    width: 50%;
+    height: 8px;
   }
 }
 
@@ -450,25 +445,25 @@
 .sheetFooter {
   display: flex;
   justify-content: flex-end;
-  gap: $spacing-sm;
+  gap: 8px;
 }
 
 .configForm {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 20px;
 }
 
 .formSection {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 10px;
 
   h3 {
     margin: 0;
     color: var(--text-primary);
-    font-size: 16px;
-    font-weight: 700;
+    font-size: var(--font-size-md);
+    font-weight: 600;
   }
 
   :global(.form-group) {
@@ -480,12 +475,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: $spacing-md;
-  min-height: 52px;
-  padding: $spacing-md;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
-  background: color-mix(in srgb, var(--bg-secondary) 72%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
 }
 
 .fieldText {
@@ -494,16 +489,16 @@
 
 .fieldLabel {
   color: var(--text-primary);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--font-size-base);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .fieldDescription,
 .fieldHint {
-  margin-top: 4px;
+  margin-top: 2px;
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -514,58 +509,62 @@
   gap: 6px;
 
   label {
-    color: var(--text-primary);
-    font-size: 14px;
-    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
     overflow-wrap: anywhere;
   }
 }
 
 .textarea {
-  min-height: 148px;
+  min-height: 140px;
   resize: vertical;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-md;
-  padding: 10px 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: $font-mono;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   line-height: 1.5;
 
   &:focus {
-    border-color: var(--primary-color);
+    border-color: var(--accent);
     outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 18%, transparent);
+    box-shadow: var(--focus-ring);
   }
 }
 
 .fieldError {
-  padding: 8px 10px;
-  border-radius: $radius-sm;
-  background: rgba($error-color, 0.1);
-  color: var(--danger-color);
-  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--error-color) 10%, transparent);
+  color: var(--error-color);
+  font-size: var(--font-size-sm);
   line-height: 1.4;
 }
 
 .emptyConfig {
-  padding: $spacing-md;
-  border: 1px dashed var(--border-color);
-  border-radius: $radius-md;
-  background: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
-  color: var(--text-secondary);
-  font-size: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-base);
 }
 
 // ─── Animation ──────────────────────────────────────────
 
 @keyframes skeletonPulse {
-  0% {
-    background-position: 100% 0;
+  50% {
+    opacity: 0.55;
   }
-  100% {
-    background-position: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonAvatar,
+  .skeletonLine {
+    animation: none;
   }
 }
 
@@ -573,7 +572,7 @@
 
 @include mobile {
   .page {
-    gap: $spacing-md;
+    gap: 12px;
   }
 
   .sheetFooter {
@@ -583,5 +582,4 @@
       width: 100%;
     }
   }
-
 }

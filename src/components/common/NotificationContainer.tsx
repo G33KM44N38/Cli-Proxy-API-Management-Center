@@ -95,7 +95,7 @@ function NotificationCard({
       }}
     >
       <span className={styles.icon} aria-hidden="true">
-        <Icon size={18} />
+        <Icon size={16} />
       </span>
       <div
         className={styles.message}
@@ -112,7 +112,7 @@ function NotificationCard({
         disabled={isExiting}
         aria-label={t('common.close')}
       >
-        <IconX size={16} />
+        <IconX size={14} />
       </button>
     </div>
   );

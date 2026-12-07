@@ -4,6 +4,8 @@ import { Sheet } from '@/components/ui/Sheet';
 import { IconLoader2, IconPencil } from '@/components/ui/icons';
 import type { ProviderRecentUsageMap } from '@/components/providers/utils';
 import { useNotificationStore } from '@/stores';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
+import { isEditableTarget, isMacPlatform, isModKey, isPlainKey } from '@/utils/keyboardShortcuts';
 import { PROVIDER_DESCRIPTORS } from '../descriptors';
 import { isMultiProtocolSponsorBrand } from '../sponsorDefinitions';
 import type { ProviderBrand, ProviderEntryFormInput, ProviderResource } from '../types';
@@ -96,16 +98,40 @@ export function ProviderSheet({
     });
   }, [confirmDiscardIfDirty, onClose]);
 
-  const titleText =
-    state.mode === 'create'
-      ? `${t('providersPage.form.createEyebrow')} · ${t(
-          `providersPage.providerNames.${state.brand}`
-        )}`
-      : state.mode === 'edit'
-        ? `${t('providersPage.form.editEyebrow')} · ${t(
-            `providersPage.providerNames.${state.brand}`
-          )}`
-        : `${t('providersPage.detail.title')} · ${t(`providersPage.providerNames.${state.brand}`)}`;
+  // The eyebrow already says detail / create / edit; the title is just the provider.
+  const titleText = t(`providersPage.providerNames.${state.brand}`);
+
+  // Sheet shortcuts: E switches detail to edit, Mod+Enter submits the form.
+  useEffect(() => {
+    if (!state.open) return undefined;
+    const handler = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (state.mode === 'detail') {
+        if (!state.resource || formMutating) return;
+        if (!isPlainKey(event) || event.shiftKey || isEditableTarget(event.target)) return;
+        if (event.key !== 'e' && event.key !== 'E') return;
+        event.preventDefault();
+        onSwitchToEdit();
+        return;
+      }
+      if (!isModKey(event, 'Enter') || submitDisabled) return;
+      const form = document.getElementById(formId);
+      if (form instanceof HTMLFormElement) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [
+    formId,
+    formMutating,
+    onSwitchToEdit,
+    state.mode,
+    state.open,
+    state.resource,
+    submitDisabled,
+  ]);
 
   const handleCreate = useCallback(
     async (input: ProviderEntryFormInput) => {
@@ -187,9 +213,11 @@ export function ProviderSheet({
             className={`${styles.footerBtn} ${styles.footerBtnPrimary}`}
             onClick={onSwitchToEdit}
             disabled={formMutating}
+            title={`${t('providersPage.actions.edit')} (E)`}
           >
             <IconPencil size={14} />
             {t('providersPage.actions.edit')}
+            <ShortcutKeys keys={['E']} />
           </button>
         </>
       ) : (
@@ -221,6 +249,7 @@ export function ProviderSheet({
           {state.mode === 'create'
             ? t('providersPage.actions.create')
             : t('providersPage.actions.save')}
+          <ShortcutKeys keys={[isMacPlatform() ? '⌘' : 'Ctrl', '↵']} />
         </button>
       </>
     );

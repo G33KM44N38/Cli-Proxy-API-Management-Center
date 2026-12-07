@@ -19,6 +19,7 @@ import {
 } from '@/features/authFiles/oauthEditorState';
 import type { AuthFileItem, OAuthModelAliasEntry } from '@/types';
 import { generateId, getErrorMessage } from '@/utils/helpers';
+import { isModKey } from '@/utils/keyboardShortcuts';
 import styles from '@/features/authFiles/components/OAuthEditor.module.scss';
 
 type AuthFileModelItem = { id: string; display_name?: string; type?: string; owned_by?: string };
@@ -391,6 +392,17 @@ export function AuthFilesOAuthModelAliasEditPage() {
     !modelAliasUnsupported &&
     initialLoadError === null;
 
+  // Cmd/Ctrl+S saves, as in Linear editors.
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (!isModKey(event, 's') || event.shiftKey) return;
+      event.preventDefault();
+      if (canSave) void handleSave();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [canSave, handleSave]);
+
   return (
     <SecondaryScreenShell
       ref={swipeRef}
@@ -401,7 +413,7 @@ export function AuthFilesOAuthModelAliasEditPage() {
       contentClassName={styles.pageContent}
       topBarClassName={styles.topBar}
       rightAction={
-        <Button size="sm" onClick={handleSave} loading={saving} disabled={!canSave}>
+        <Button size="sm" onClick={handleSave} loading={saving} disabled={!canSave} title="⌘S">
           {t('oauth_model_alias.save')}
         </Button>
       }
@@ -431,7 +443,7 @@ export function AuthFilesOAuthModelAliasEditPage() {
         <>
           <div className={styles.intro}>
             <span className={styles.introIcon}>
-              <IconNetwork size={22} aria-hidden="true" />
+              <IconNetwork size={16} aria-hidden="true" />
             </span>
             <div>
               <h1 className={styles.introTitle}>{t('oauth_model_alias.title')}</h1>
@@ -450,9 +462,6 @@ export function AuthFilesOAuthModelAliasEditPage() {
           <Card className={styles.settingsCard}>
             <div className={styles.editorHeader}>
               <div className={styles.sectionHeading}>
-                <span className={styles.stepNumber} aria-hidden="true">
-                  02
-                </span>
                 <div className={styles.headingCopy}>
                   <h2 className={styles.sectionTitle}>{t('oauth_model_alias.alias_label')}</h2>
                   <p className={styles.description}>{t('oauth_model_alias.mapping_hint')}</p>

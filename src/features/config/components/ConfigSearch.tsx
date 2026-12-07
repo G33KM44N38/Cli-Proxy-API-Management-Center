@@ -70,6 +70,8 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
         className={styles.searchControl}
         placeholder={t('config_management.visual.search.placeholder')}
         aria-label={t('config_management.visual.search.placeholder')}
+        data-shortcut-search
+        type="search"
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={isResultsOpen}
@@ -124,7 +126,7 @@ export function ConfigSearch({ disabled = false, onJump }: ConfigSearchProps) {
         }}
         rightElement={
           <span className={styles.searchIcon} aria-hidden="true">
-            <IconSearch size={16} />
+            <IconSearch size={14} />
           </span>
         }
       />

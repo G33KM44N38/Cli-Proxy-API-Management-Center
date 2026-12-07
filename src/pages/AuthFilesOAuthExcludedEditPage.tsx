@@ -20,6 +20,7 @@ import { buildOAuthProviderOptions, normalizeProviderKey } from '@/features/auth
 import { getStringSetSignature, isOAuthEditorDirty } from '@/features/authFiles/oauthEditorState';
 import type { AuthFileItem, OAuthModelAliasEntry } from '@/types';
 import { getErrorMessage } from '@/utils/helpers';
+import { isModKey } from '@/utils/keyboardShortcuts';
 import styles from '@/features/authFiles/components/OAuthEditor.module.scss';
 
 type AuthFileModelItem = { id: string; display_name?: string; type?: string; owned_by?: string };
@@ -331,6 +332,17 @@ export function AuthFilesOAuthExcludedEditPage() {
     !excludedUnsupported &&
     initialLoadError === null;
 
+  // Cmd/Ctrl+S saves, as in Linear editors.
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (!isModKey(event, 's') || event.shiftKey) return;
+      event.preventDefault();
+      if (canSave) void handleSave();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [canSave, handleSave]);
+
   return (
     <SecondaryScreenShell
       ref={swipeRef}
@@ -341,7 +353,7 @@ export function AuthFilesOAuthExcludedEditPage() {
       contentClassName={styles.pageContent}
       topBarClassName={styles.topBar}
       rightAction={
-        <Button size="sm" onClick={handleSave} loading={saving} disabled={!canSave}>
+        <Button size="sm" onClick={handleSave} loading={saving} disabled={!canSave} title="⌘S">
           {t('oauth_excluded.save')}
         </Button>
       }
@@ -371,7 +383,7 @@ export function AuthFilesOAuthExcludedEditPage() {
         <>
           <div className={styles.intro}>
             <span className={styles.introIcon}>
-              <IconEyeOff size={22} aria-hidden="true" />
+              <IconEyeOff size={16} aria-hidden="true" />
             </span>
             <div>
               <h1 className={styles.introTitle}>{t('oauth_excluded.title')}</h1>
@@ -390,9 +402,6 @@ export function AuthFilesOAuthExcludedEditPage() {
           <Card className={styles.settingsCard}>
             <div className={styles.editorHeader}>
               <div className={styles.sectionHeading}>
-                <span className={styles.stepNumber} aria-hidden="true">
-                  02
-                </span>
                 <div className={styles.headingCopy}>
                   <h2 className={styles.sectionTitle} id="oauth-excluded-models-label">
                     {t('oauth_excluded.models_label')}

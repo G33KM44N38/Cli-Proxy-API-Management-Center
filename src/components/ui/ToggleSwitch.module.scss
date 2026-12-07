@@ -24,9 +24,11 @@
 }
 
 .track {
-  width: 44px;
-  height: 24px;
-  background: var(--border-color);
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+  background: var(--bg-quinary);
+  box-shadow: inset 0 0 0 1px var(--border-primary);
   border-radius: $radius-full;
   position: relative;
   transition: background $transition-fast;
@@ -34,25 +36,41 @@
 
 .thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  background: #fff;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--accent-contrast);
   border-radius: $radius-full;
-  box-shadow: $shadow-sm;
-  transition: transform $transition-fast;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 120ms ease-out;
 }
 
 .root input:checked + .track {
-  background: var(--primary-color);
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.root input:focus-visible + .track {
+  box-shadow: var(--focus-ring);
+}
+
+.disabled .track {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
 }
 
 .root input:checked + .track .thumb {
-  transform: translateX(20px);
+  transform: translateX(12px);
 }
 
 .label {
   color: var(--text-primary);
-  font-weight: 600;
+  font-size: var(--font-size-base);
+  font-weight: 500;
 }

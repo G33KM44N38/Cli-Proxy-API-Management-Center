@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
@@ -12,6 +12,7 @@ import {
   type ProviderRecentUsageMap,
 } from '@/components/providers/utils';
 import type { OpenAIProviderConfig } from '@/types';
+import { isEditableTarget, isPlainKey } from '@/utils/keyboardShortcuts';
 import { ProviderHeaderCard } from './components/ProviderHeaderCard';
 import { ProviderCategoryList } from './components/ProviderCategoryList';
 import { ProviderResourcePanel } from './components/ProviderResourcePanel';
@@ -271,8 +272,7 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
     [groups]
   );
   const quickStartResource = useMemo(
-    () =>
-      fixedBrand === 'apikeyFun' && activeGroup ? (activeGroup.resources[0] ?? null) : null,
+    () => (fixedBrand === 'apikeyFun' && activeGroup ? (activeGroup.resources[0] ?? null) : null),
     [activeGroup, fixedBrand]
   );
 
@@ -311,6 +311,22 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
       resource,
     });
   }, []);
+
+  // C opens the create sheet for the active provider family, as in Linear.
+  const canCreate = !fixedBrand && !disableMutations && Boolean(activeGroup) && isCurrentLayer;
+  useEffect(() => {
+    if (!canCreate) return undefined;
+    const handler = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return;
+      if (!isPlainKey(event) || event.shiftKey || isEditableTarget(event.target)) return;
+      if (event.key !== 'c' && event.key !== 'C') return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      event.preventDefault();
+      openCreate();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [canCreate, openCreate]);
 
   const closeSheet = useCallback(() => {
     setSheetState((s) => ({ ...s, open: false }));
@@ -372,7 +388,7 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
     closeSheet();
   }, [closeSheet, showNotification, t]);
 
-  // 加载状态
+  // Loading state
   if (!workbench.snapshot && workbench.isPending) {
     return (
       <div className={styles.page}>

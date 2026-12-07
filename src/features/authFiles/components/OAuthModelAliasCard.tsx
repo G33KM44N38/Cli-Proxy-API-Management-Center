@@ -79,7 +79,12 @@ export function OAuthModelAliasCard(props: OAuthModelAliasCardProps) {
               {t('oauth_model_alias.view_mode_diagram')}
             </Button>
           </div>
-          <Button size="sm" onClick={onAdd} disabled={disableControls || modelAliasError !== null}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onAdd}
+            disabled={disableControls || modelAliasError !== null}
+          >
             {t('oauth_model_alias.add')}
           </Button>
         </div>
@@ -149,10 +154,15 @@ export function OAuthModelAliasCard(props: OAuthModelAliasCardProps) {
                   </div>
                 </div>
                 <div className={styles.itemActions}>
-                  <Button variant="secondary" size="sm" onClick={() => onEditProvider(provider)}>
+                  <Button variant="ghost" size="sm" onClick={() => onEditProvider(provider)}>
                     {t('common.edit')}
                   </Button>
-                  <Button variant="danger" size="sm" onClick={() => onDeleteProvider(provider)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={styles.dangerGhost}
+                    onClick={() => onDeleteProvider(provider)}
+                  >
                     {t('oauth_model_alias.delete')}
                   </Button>
                 </div>

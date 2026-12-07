@@ -1,13 +1,12 @@
 @use '../../../styles/mixins' as *;
 
-/* 提供商过滤 tabs：安静的下划线式，品牌色只在图标 */
+/* Provider filter: compact Linear view tabs; brand color only on icons. */
 
 .tabs {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 2px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--border-color);
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -16,60 +15,39 @@
 }
 
 .tab {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
-  border: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background: none;
   cursor: pointer;
-  padding: 8px 12px 11px;
-  border-radius: 8px 8px 0 0;
-  font-size: 13px;
-  font-weight: 550;
+  font-size: var(--font-size-base);
+  font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
   transition:
-    color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-    background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+    color var(--dur-hover) ease-out,
+    background-color var(--dur-hover) ease-out;
 
-  &::after {
-    content: '';
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: -1px;
-    height: 2px;
-    border-radius: $radius-full;
-    background: transparent;
-    transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
-  }
-
-  &:active {
-    transform: translateY(0.5px);
+  &:hover {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: -2px;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tab:hover {
-    color: var(--text-primary);
-    background: color-mix(in srgb, var(--bg-tertiary) 55%, transparent);
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 }
 
 .tabActive {
   color: var(--text-primary);
-  font-weight: 650;
-
-  &::after {
-    background: var(--text-primary);
-  }
+  background: var(--bg-hover);
+  border-color: var(--border-color);
 }
 
 .tabGlyph {
@@ -86,52 +64,37 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-xs);
 }
 
 .tabIcon {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
   display: block;
 }
 
 .tabIconFallback {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
 .tabLabel {
-  line-height: 1.4;
+  line-height: 1;
 }
 
 .tabCount {
-  font-family: $font-mono;
-  font-size: 10.5px;
-  font-weight: 650;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1.6;
   color: var(--text-tertiary);
-  padding: 0 6px;
-  border-radius: $radius-full;
-  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
-
-  .tabActive & {
-    color: var(--text-primary);
-    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab,
-  .tab::after {
+  .tab {
     transition: none;
-  }
-
-  .tab:active {
-    transform: none;
   }
 }

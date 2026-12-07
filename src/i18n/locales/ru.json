@@ -831,7 +831,12 @@
     "iflow_oauth_status_error": "Ошибка аутентификации:",
     "iflow_oauth_start_error": "Не удалось запустить iFlow OAuth:",
     "iflow_oauth_polling_error": "Не удалось проверить статус аутентификации:",
-    "remote_access_disabled": "Этот способ входа недоступен при удалённом доступе. Подключитесь с localhost."
+    "remote_access_disabled": "Этот способ входа недоступен при удалённом доступе. Подключитесь с localhost.",
+    "kb_navigate": "Перемещение между провайдерами",
+    "kb_start": "Начать вход",
+    "gallery_meta": "Выберите провайдера для входа через OAuth или импорта учётных данных.",
+    "gallery_label": "Провайдеры входа",
+    "recommended_short": "Рекомендуется"
   },
   "stats": {
     "success": "Успех",
@@ -906,7 +911,9 @@
     "search_empty_desc": "Попробуйте другой запрос или сбросьте фильтры.",
     "double_click_copy_hint": "Дважды нажмите, чтобы скопировать строку журнала",
     "copy_success": "Строка журнала скопирована",
-    "copy_failed": "Не удалось скопировать"
+    "copy_failed": "Не удалось скопировать",
+    "kb_navigate": "Перемещение между строками",
+    "kb_copy": "Копировать строку"
   },
   "config_management": {
     "title": "Панель конфигурации",
@@ -1289,7 +1296,9 @@
     "weekday_wed": "Ср",
     "weekday_thu": "Чт",
     "weekday_fri": "Пт",
-    "weekday_sat": "Сб"
+    "weekday_sat": "Сб",
+    "kb_navigate": "Перемещение между аккаунтами",
+    "kb_refresh": "Обновить аккаунт"
   },
   "plugin_management": {
     "title": "Управление плагинами",

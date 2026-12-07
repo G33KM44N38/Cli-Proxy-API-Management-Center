@@ -12,7 +12,7 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
     <div className="empty-state">
       <div className="empty-content">
         <div className="empty-icon" aria-hidden="true">
-          <IconInbox size={20} />
+          <IconInbox size={16} />
         </div>
         <div>
           <div className="empty-title">{title}</div>

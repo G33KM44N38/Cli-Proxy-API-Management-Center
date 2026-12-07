@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { IconRefreshCw, IconUpload } from '@/components/ui/icons';
-import { useRevealGroup } from '@/hooks/motion';
 import styles from './VaultHeader.module.scss';
 
 export type VaultHeaderProps = {
@@ -16,10 +16,7 @@ export type VaultHeaderProps = {
   onRefresh: () => void;
 };
 
-/**
- * 凭证库头部：eyebrow（▍游标前缀）+ 标题 + mono 遥测 meta 行 + 动作区。
- * meta 行同时承载 VaultPulse 的文字等价信息（谱条本身 aria-hidden）。
- */
+/** Compact page header: title, muted counts, and right-aligned actions. */
 export function VaultHeader(props: VaultHeaderProps) {
   const {
     totalCount,
@@ -33,22 +30,21 @@ export function VaultHeader(props: VaultHeaderProps) {
     onRefresh,
   } = props;
   const { t } = useTranslation();
-  const revealRef = useRevealGroup<HTMLElement>();
 
   return (
-    <header className={styles.header} ref={revealRef}>
+    <header className={styles.header}>
       <div className={styles.copy}>
-        <h1 className={styles.title} data-reveal>
-          {t('auth_files.title')}
-        </h1>
-        <p className={styles.meta} data-reveal>
-          <span className={styles.metaTotal}>
-            {t('auth_files.meta_total', { count: totalCount })}
-          </span>
+        <h1 className={styles.title}>{t('auth_files.title')}</h1>
+        <p className={styles.meta}>
+          <span>{t('auth_files.meta_total', { count: totalCount })}</span>
           <span className={styles.metaDot} aria-hidden="true">
             ·
           </span>
-          <span className={activeCount > 0 ? styles.metaActive : styles.metaMuted}>
+          <span className={styles.metaItem}>
+            <i
+              className={`${styles.dot} ${activeCount > 0 ? styles.dotActive : ''}`}
+              aria-hidden="true"
+            />
             {t('auth_files.meta_active', { count: activeCount })}
           </span>
           {problemCount > 0 && (
@@ -56,31 +52,36 @@ export function VaultHeader(props: VaultHeaderProps) {
               <span className={styles.metaDot} aria-hidden="true">
                 ·
               </span>
-              <span className={styles.metaProblem}>
+              <span className={styles.metaItem}>
+                <i className={`${styles.dot} ${styles.dotProblem}`} aria-hidden="true" />
                 {t('auth_files.meta_problem', { count: problemCount })}
               </span>
             </>
           )}
         </p>
       </div>
-      <div className={styles.actions} data-reveal>
+      <div className={styles.actions}>
         <button
           type="button"
-          className={styles.ghostAction}
+          className={styles.secondaryAction}
           onClick={onRefresh}
           disabled={loading || refreshing}
+          title={`${t('common.refresh')} (R)`}
         >
           <IconRefreshCw size={14} className={refreshing ? styles.spinning : undefined} />
           {t('common.refresh')}
+          <ShortcutKeys keys={['R']} />
         </button>
         <button
           type="button"
           className={styles.primaryAction}
           onClick={onUpload}
           disabled={disableControls || uploading}
+          title={`${t('auth_files.upload_button')} (C)`}
         >
-          {uploading ? <LoadingSpinner size={14} /> : <IconUpload size={15} />}
+          {uploading ? <LoadingSpinner size={14} /> : <IconUpload size={14} />}
           {t('auth_files.upload_button')}
+          <ShortcutKeys keys={['C']} />
         </button>
       </div>
     </header>

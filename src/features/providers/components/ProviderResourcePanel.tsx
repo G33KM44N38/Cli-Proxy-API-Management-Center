@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ShortcutKeys } from '@/components/layout/CommandPalette';
 import { IconExternalLink, IconPlus, IconSearch } from '@/components/ui/icons';
 import type { ProviderRecentUsageMap } from '@/components/providers/utils';
 import { PROVIDER_LOGOS } from '../brandLogos';
@@ -98,7 +99,7 @@ export function ProviderResourcePanel({
       ) : null}
       <h2 className={styles.title}>{providerTitle}</h2>
       {showSponsorDashboardLink ? (
-        <IconExternalLink className={styles.titleExternalIcon} size={16} />
+        <IconExternalLink className={styles.titleExternalIcon} size={14} />
       ) : null}
     </>
   );
@@ -136,13 +137,7 @@ export function ProviderResourcePanel({
             ) : registrationUrl ? (
               <>
                 <a
-                  className={[
-                    styles.sponsorLink,
-                    styles.sponsorLinkEmphasis,
-                    group.id === 'kimi' ? styles.sponsorLinkKimi : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  className={`${styles.sponsorLink} ${styles.sponsorLinkEmphasis}`}
                   href={registrationUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -158,15 +153,25 @@ export function ProviderResourcePanel({
           </div>
           <div className={styles.searchWrap}>
             <span className={styles.searchIcon} aria-hidden="true">
-              <IconSearch size={16} />
+              <IconSearch size={14} />
             </span>
             <input
               type="search"
+              data-shortcut-search
+              aria-label={t('providersPage.table.filterPlaceholder')}
               className={styles.searchInput}
               value={filter}
               onChange={(event) => onFilterChange(event.target.value)}
               placeholder={t('providersPage.table.filterPlaceholder')}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.currentTarget.blur();
+                }
+              }}
             />
+            <kbd className={styles.searchKbd} aria-hidden="true">
+              /
+            </kbd>
           </div>
         </div>
         {toolbarControls ? (
@@ -196,28 +201,36 @@ export function ProviderResourcePanel({
                 target="_blank"
                 rel="noreferrer"
               >
-                <IconExternalLink size={16} />
+                <IconExternalLink size={14} />
                 <span>{t('providersPage.sponsor.registerLink')}</span>
               </a>
             ) : (
-              <button type="button" className={styles.emptyActionButton} onClick={onCreate}>
-                <IconPlus size={16} />
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={onCreate}
+                title={`${t('providersPage.actions.new')} (C)`}
+              >
+                <IconPlus size={14} />
                 <span>{t('providersPage.actions.new')}</span>
+                <ShortcutKeys keys={['C']} />
               </button>
             )}
           </div>
         </div>
       ) : (
-        <ProviderResourceTable
-          resources={filteredResources}
-          selectedId={selectedId}
-          disableMutations={disableMutations}
-          usageByProvider={usageByProvider}
-          onView={onView}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onToggleDisabled={onToggleDisabled}
-        />
+        <div className={styles.tableSlot}>
+          <ProviderResourceTable
+            resources={filteredResources}
+            selectedId={selectedId}
+            disableMutations={disableMutations}
+            usageByProvider={usageByProvider}
+            onView={onView}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onToggleDisabled={onToggleDisabled}
+          />
+        </div>
       )}
     </section>
   );

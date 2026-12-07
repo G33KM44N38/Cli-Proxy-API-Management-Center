@@ -1,5 +1,10 @@
 @use '../styles/mixins' as *;
 
+/* Logs page: Linear-style log viewer. Mono is reserved for the log lines themselves. */
+
+$mono:
+  ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
 .container {
   width: 100%;
   flex: 1;
@@ -14,58 +19,64 @@
 }
 
 .pageTitle {
-  font-size: 28px;
-  font-weight: 700;
+  margin: 0 0 12px;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
   color: var(--text-primary);
-  margin: 0 0 $spacing-lg 0;
 }
 
+/* Segmented tabs, as in Linear view switchers. */
 .tabBar {
-  display: flex;
-  gap: $spacing-xs;
-  margin-bottom: $spacing-lg;
-  border-bottom: 1px solid var(--border-color);
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
 }
 
 .tabItem {
   @include button-reset;
-  padding: 12px 20px;
-  font-size: 14px;
+  height: 24px;
+  padding: 0 10px;
+  font-size: var(--font-size-sm);
   font-weight: 500;
-  color: var(--text-secondary);
-  background: transparent;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  color: var(--text-tertiary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
+    color 120ms ease-out,
+    background-color 120ms ease-out;
 
   &:hover {
     color: var(--text-primary);
   }
 
-  &:focus,
   &:focus-visible {
     outline: none;
-    box-shadow: none;
+    box-shadow: var(--focus-ring);
   }
 }
 
 .tabActive {
-  color: var(--primary-color);
-  border-bottom-color: var(--primary-color);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border-color: var(--border-color);
 }
 
 .content {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 12px;
   flex: 1;
   min-height: 0;
 
   @include mobile {
-    gap: $spacing-md;
     min-height: auto;
   }
 }
@@ -84,47 +95,42 @@
   }
 }
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: $spacing-sm;
-  flex-wrap: wrap;
-  margin-left: auto;
-
-  @include mobile {
-    align-items: flex-start;
-    margin-left: 0;
-    width: 100%;
-  }
-}
+/* ---------- Filter bar ---------- */
 
 .filters {
   display: flex;
   align-items: center;
-  gap: $spacing-md;
+  gap: 8px 12px;
   flex-wrap: wrap;
-  margin-bottom: $spacing-md;
+  margin-bottom: 12px;
 
   :global(.form-group) {
     margin: 0;
-  }
-
-  @include mobile {
-    gap: $spacing-sm;
-    margin-bottom: $spacing-sm;
   }
 }
 
 .searchWrapper {
   flex: 1;
   min-width: 220px;
-  max-width: 420px;
+  max-width: 360px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+
+  @include mobile {
+    margin-left: 0;
+    width: 100%;
+  }
 }
 
 .filterPanelHeader {
   display: flex;
   align-items: center;
-  flex: 1 1 100%;
 }
 
 .filterPanelToggle {
@@ -140,12 +146,13 @@
 .filterPanelCount {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: $radius-full;
-  background: rgba($primary-color, 0.12);
-  color: var(--primary-color);
-  font-size: 12px;
-  line-height: 1.2;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .structuredFilters {
@@ -153,10 +160,11 @@
   flex-direction: column;
   gap: 8px;
   flex: 1 1 100%;
-  padding: 8px 10px;
+  order: 10;
+  padding: 10px 12px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: var(--radius-md);
 }
 
 .filterChipGroup {
@@ -167,17 +175,17 @@
 }
 
 .filterChipLabel {
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: 700;
-  line-height: 28px;
-  min-width: 68px;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  line-height: 24px;
+  min-width: 64px;
 }
 
 .filterChipList {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
   flex: 1;
 }
@@ -187,58 +195,56 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: $radius-full;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
   color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 1.3;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   max-width: 280px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition:
-    border-color 0.15s ease,
-    color 0.15s ease,
-    background-color 0.15s ease;
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    background-color 120ms ease-out;
 
   &:hover:not(:disabled) {
     color: var(--text-primary);
-    border-color: var(--primary-color);
+    border-color: var(--border-hover);
   }
 
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 }
 
 .filterChipActive {
-  color: var(--primary-color);
-  border-color: rgba($primary-color, 0.45);
-  background: rgba($primary-color, 0.14);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .filterChipHint {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-tertiary);
+  line-height: 24px;
 }
 
 @include mobile {
-  .filterPanelHeader {
-    width: 100%;
-  }
-
+  .filterPanelHeader,
   .filterPanelToggle {
     width: 100%;
-  }
-
-  .filterPanelButtonContent {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
   }
 
   .filterChipGroup {
@@ -253,11 +259,11 @@
 }
 
 .searchInput {
-  padding-right: 44px !important;
+  padding-right: 36px !important;
 }
 
 .searchIcon {
-  color: var(--text-tertiary);
+  color: var(--text-quaternary);
   pointer-events: none;
 }
 
@@ -266,13 +272,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: $radius-full;
-  color: var(--text-secondary);
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-xs);
+  color: var(--text-tertiary);
 
   &:hover {
-    background: var(--bg-secondary);
+    background: var(--bg-hover);
+    color: var(--text-primary);
   }
 }
 
@@ -281,46 +288,41 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
   white-space: nowrap;
 }
 
 .removedCount {
-  color: var(--text-tertiary);
+  color: var(--text-quaternary);
 }
 
 .actionButton {
   white-space: nowrap;
 }
 
-.buttonContent {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-
-  svg {
-    flex: 0 0 auto;
-  }
-}
-
+.buttonContent,
 .switchLabel {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-size: var(--font-size-base);
 
   svg {
     flex: 0 0 auto;
+    color: var(--text-tertiary);
   }
 }
 
+/* ---------- Log panel ---------- */
+
 .logPanel {
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: var(--radius-lg);
   flex: 1 1 auto;
   min-height: 280px;
-  max-height: calc(100vh - 320px);
+  max-height: calc(100vh - 260px);
   height: auto;
   overflow: auto;
   resize: vertical;
@@ -328,11 +330,6 @@
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   overscroll-behavior: contain;
-
-  @include tablet {
-    min-height: 240px;
-    max-height: calc(100vh - 300px);
-  }
 
   @include mobile {
     min-height: 360px;
@@ -342,60 +339,6 @@
   }
 }
 
-.errorPanel {
-  height: 480px;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-
-  :global(.item-meta) {
-    flex: 1 1 260px;
-    min-width: 0;
-  }
-
-  :global(.item-title) {
-    overflow-wrap: anywhere;
-  }
-
-  :global(.item-actions) {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-}
-
-.errorLogViewer {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-md;
-  min-height: 0;
-}
-
-.errorLogViewerMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-sm $spacing-md;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.errorLogContent {
-  margin: 0;
-  padding: 12px;
-  max-height: min(58vh, 640px);
-  overflow: auto;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-md;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-    monospace;
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: pre;
-  -webkit-overflow-scrolling: touch;
-}
-
 .loadMoreBanner {
   position: sticky;
   top: 0;
@@ -403,43 +346,38 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: $spacing-sm;
-  padding: 8px 12px;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-primary);
-  color: var(--text-secondary);
-  font-size: 12px;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
 
   @include mobile {
+    height: auto;
+    padding: 6px 12px;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: flex-start;
-    gap: $spacing-xs;
-
-    > span {
-      width: 100%;
-    }
+    gap: 4px;
   }
 }
 
 .loadMoreCount {
-  color: var(--text-tertiary);
+  color: var(--text-quaternary);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .loadMoreStats {
   display: flex;
   align-items: center;
-  gap: $spacing-md;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
 
   @include mobile {
-    width: 100%;
     flex-wrap: wrap;
-    gap: $spacing-sm;
-
-    > span {
-      white-space: nowrap;
-    }
+    gap: 8px;
   }
 }
 
@@ -450,59 +388,47 @@
 
 .rawLog {
   margin: 0;
-  padding: 10px 12px;
+  padding: 8px 12px;
   cursor: text;
   user-select: text;
   white-space: pre;
   color: var(--text-primary);
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-    monospace;
-  font-size: 12.5px;
-  line-height: 1.45;
-
-  @include tablet {
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-
-  @include mobile {
-    padding: 8px 10px;
-    font-size: 11.5px;
-  }
+  font-family: $mono;
+  font-size: var(--font-size-sm);
+  line-height: 20px;
 }
 
 .logRow {
   display: grid;
-  grid-template-columns: 170px 1fr;
-  gap: $spacing-md;
-  padding: 10px 12px;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  min-height: 28px;
+  padding: 4px 12px 4px 10px;
   border-bottom: 1px solid var(--border-color);
-  border-left: 3px solid transparent;
+  border-left: 2px solid transparent;
   cursor: copy;
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-    monospace;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-family: $mono;
+  font-size: var(--font-size-sm);
+  line-height: 20px;
   color: var(--text-primary);
+  scroll-margin: 40px 0 8px;
 
-  &:hover {
-    background: rgba($primary-color, 0.06);
+  &:last-child {
+    border-bottom: 0;
   }
 
-  @include tablet {
-    grid-template-columns: 140px 1fr;
-    gap: $spacing-sm;
-    padding: 8px 10px;
-    font-size: 12px;
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &[data-kb-active='true'] {
+    background: var(--bg-tertiary);
+    box-shadow: inset 2px 0 0 var(--accent);
   }
 
   @include mobile {
     grid-template-columns: 1fr;
-    gap: $spacing-xs;
-    padding: 8px 10px;
-    font-size: 11.5px;
+    gap: 2px;
   }
 }
 
@@ -515,52 +441,33 @@
 }
 
 .timestamp {
-  color: var(--text-tertiary);
+  color: var(--text-quaternary);
   white-space: nowrap;
-  padding-top: 2px;
-
-  @include mobile {
-    white-space: normal;
-  }
+  font-variant-numeric: tabular-nums;
 }
 
 .rowMain {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  gap: 2px 8px;
   min-width: 0;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: $radius-full;
-  font-size: 12px;
-  font-weight: 800;
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
+/* Inline tokens: plain colored text, no pills, so lines stay dense and scannable. */
+.badge,
 .pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: $radius-full;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
-  color: var(--text-secondary);
   white-space: nowrap;
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--text-tertiary);
 }
 
 .source {
-  color: var(--text-secondary);
-  max-width: 240px;
+  color: var(--text-tertiary);
+  max-width: 220px;
   @include text-ellipsis;
 
   @include mobile {
@@ -569,13 +476,8 @@
 }
 
 .requestIdBadge {
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-    monospace;
-  font-size: 11px;
-  color: #0891b2;
-  background: rgba(8, 145, 178, 0.1);
-  border-color: rgba(8, 145, 178, 0.25);
+  color: var(--text-quaternary);
+  font-weight: 400;
 }
 
 .statusBadge {
@@ -583,63 +485,46 @@
 }
 
 .statusSuccess {
-  color: var(--success-badge-text);
-  background: var(--success-badge-bg);
-  border-color: var(--success-badge-border);
+  color: var(--success-color);
 }
 
 .statusInfo {
   color: var(--info-color);
-  background: rgba($primary-color, 0.12);
-  border-color: rgba($primary-color, 0.25);
 }
 
 .statusWarn {
   color: var(--warning-text);
-  background: var(--warning-bg);
-  border-color: var(--warning-border);
 }
 
 .statusError {
-  color: var(--failure-badge-text);
-  background: var(--failure-badge-bg);
-  border-color: var(--failure-badge-border);
+  color: var(--error-color);
 }
 
 .levelInfo {
   color: var(--info-color);
-  background: rgba($primary-color, 0.12);
-  border-color: rgba($primary-color, 0.25);
 }
 
 .levelWarn {
   color: var(--warning-text);
-  background: var(--warning-bg);
-  border-color: var(--warning-border);
 }
 
 .levelError {
   color: var(--error-color);
-  background: rgba($error-color, 0.12);
-  border-color: rgba($error-color, 0.25);
 }
 
 .levelDebug,
 .levelTrace {
-  color: var(--text-secondary);
-  background: rgba(107, 114, 128, 0.12);
-  border-color: rgba(107, 114, 128, 0.25);
+  color: var(--text-quaternary);
 }
 
 .methodBadge {
-  color: var(--text-primary);
-  background: rgba($primary-color, 0.08);
-  border-color: rgba($primary-color, 0.22);
+  color: var(--text-secondary);
+  font-weight: 600;
 }
 
 .path {
   color: var(--text-primary);
-  font-weight: 700;
+  font-weight: 500;
   max-width: 520px;
   @include text-ellipsis;
 
@@ -658,118 +543,139 @@
   }
 }
 
-@media (max-height: 960px) {
-  @media (min-width: 769px) {
-    .logPanel {
-      min-height: 160px;
-      max-height: calc(100vh - 300px);
-    }
+.hints {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: var(--font-size-xs);
+  color: var(--text-quaternary);
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Error log files ---------- */
+
+.errorPanel {
+  max-height: 480px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+
+  :global(.hint) {
+    padding: 12px;
+  }
+
+  :global(.item-list) {
+    gap: 0;
+  }
+
+  :global(.item-meta) {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  :global(.item-title) {
+    font-family: $mono;
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  :global(.item-subtitle) {
+    font-size: var(--font-size-sm);
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.item-actions) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
   }
 }
 
+.errorRow {
+  min-height: 40px;
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+  scroll-margin: 8px;
+
+  &:last-child {
+    border-bottom: 0 !important;
+  }
+
+  &[data-kb-active='true'] {
+    background: var(--bg-tertiary) !important;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+}
+
+.errorLogViewer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.errorLogViewerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.errorLogContent {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: min(58vh, 640px);
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: $mono;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  white-space: pre;
+  -webkit-overflow-scrolling: touch;
+}
+
 @media (max-height: 820px) {
-  .pageTitle {
-    font-size: 24px;
-    margin-bottom: $spacing-md;
-  }
-
-  .tabBar {
-    margin-bottom: $spacing-md;
-  }
-
-  .tabItem {
-    padding: 10px 16px;
-  }
-
-  .content {
-    gap: $spacing-md;
-  }
-
   @media (min-width: 769px) {
     .filters {
       flex: 0 0 auto;
-      gap: $spacing-sm;
-      margin-bottom: $spacing-sm;
-      max-height: 260px;
+      max-height: 240px;
       overflow: auto;
-      padding-right: 4px;
       overscroll-behavior: contain;
     }
 
     .logPanel {
       min-height: 0;
-      max-height: calc(100vh - 280px);
+      max-height: calc(100vh - 230px);
     }
-  }
-
-  .logCard {
-    padding: $spacing-md;
-  }
-
-  .logRow {
-    padding: 8px 10px;
-    font-size: 12px;
   }
 
   .errorPanel {
-    height: 360px;
+    max-height: 360px;
   }
 }
 
-@media (max-height: 600px) {
-  .pageTitle {
-    font-size: 20px;
-    margin-bottom: $spacing-sm;
-  }
-
-  .tabBar {
-    margin-bottom: $spacing-sm;
-  }
-
-  .tabItem {
-    padding: 8px 12px;
-    font-size: 13px;
-  }
-
-  .content {
-    gap: $spacing-sm;
-  }
-
-  .filters {
-    margin-bottom: $spacing-sm;
-    gap: $spacing-sm;
-  }
-
-  @media (min-width: 769px) {
-    .filters {
-      max-height: 180px;
-    }
-
-    .logPanel {
-      min-height: 0;
-      max-height: calc(100vh - 220px);
-    }
-  }
-
-  .logCard {
-    padding: $spacing-sm;
-  }
-
-  .logRow {
-    padding: 6px 8px;
-    font-size: 11px;
-    grid-template-columns: 130px 1fr;
-    gap: $spacing-xs;
-  }
-
-  .loadMoreBanner {
-    padding: 6px 10px;
-  }
-
-  .errorPanel {
-    height: 280px;
-  }
-}
+/* ---------- Fullscreen ---------- */
 
 .logCardFullscreen {
   position: fixed;
@@ -778,17 +684,11 @@
   min-height: 0;
   width: 100vw;
   height: 100vh;
-  padding: $spacing-lg;
+  padding: 16px;
   border-radius: 0;
   border: none;
   overflow: hidden;
-  background: var(--bg-primary);
-
-  @include mobile {
-    padding: $spacing-md;
-    min-height: 0;
-    overflow: hidden;
-  }
+  background: var(--bg-secondary);
 }
 
 :global(body.logs-fullscreen-active) :global(.page-transition__layer) {
@@ -802,15 +702,17 @@
   max-height: none;
   resize: none;
 
-  @include tablet {
-    min-height: 0;
-    max-height: none;
-  }
-
   @include mobile {
     flex: 1 1 auto;
     min-height: 0;
     height: auto;
     max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabItem,
+  .filterChip {
+    transition: none;
   }
 }

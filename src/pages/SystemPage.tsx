@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
@@ -291,184 +290,199 @@ export function SystemPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.connectionStatus, auth.apiBase]);
 
+  const statusTone =
+    auth.connectionStatus === 'connected'
+      ? styles.dotSuccess
+      : auth.connectionStatus === 'error'
+        ? styles.dotError
+        : styles.dotMuted;
+
   return (
     <div className={styles.container}>
-      <h1 className={styles.pageTitle}>{t('system_info.title')}</h1>
-      <div className={styles.content}>
-        <Card className={styles.aboutCard}>
-          <div className={styles.aboutHeader}>
-            <img src={INLINE_LOGO_JPEG} alt="CPAMC" className={styles.aboutLogo} />
-            <div className={styles.aboutTitle}>{t('system_info.about_title')}</div>
-          </div>
+      <header className={styles.header}>
+        <img src={INLINE_LOGO_JPEG} alt="" className={styles.headerLogo} />
+        <div className={styles.headerText}>
+          <h1 className={styles.pageTitle}>{t('system_info.title')}</h1>
+          <p className={styles.headerMeta}>
+            {appVersion} · {auth.apiBase || '-'}
+          </p>
+        </div>
+      </header>
 
-          <div className={styles.aboutInfoGrid}>
-            <button
-              type="button"
-              className={`${styles.infoTile} ${styles.tapTile}`}
-              onClick={handleInfoVersionTap}
-            >
-              <div className={styles.tileHeader}>
-                <div className={styles.tileLabel}>{t('footer.version')}</div>
-              </div>
-              <div className={styles.tileValue}>{appVersion}</div>
-            </button>
-
-            <div className={styles.infoTile}>
-              <div className={styles.tileHeader}>
-                <div className={styles.tileLabel}>{t('footer.api_version')}</div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className={styles.tileAction}
-                  onClick={() => void handleVersionCheck()}
-                  loading={checkingVersion}
-                  title={t('system_info.version_check_button')}
-                  aria-label={t('system_info.version_check_button')}
-                >
-                  {t('system_info.version_check_button')}
-                </Button>
-              </div>
-              <div className={styles.tileValue}>{apiVersion}</div>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t('system_info.about_title')}</h2>
+        <div className={styles.panel}>
+          <button
+            type="button"
+            className={`${styles.row} ${styles.tapRow}`}
+            onClick={handleInfoVersionTap}
+          >
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('footer.version')}</div>
             </div>
-
-            <div className={styles.infoTile}>
-              <div className={styles.tileLabel}>{t('footer.build_date')}</div>
-              <div className={styles.tileValue}>{buildTime}</div>
+            <span className={styles.rowValue}>{appVersion}</span>
+          </button>
+          <div className={styles.row}>
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('footer.api_version')}</div>
             </div>
-
-            <div className={styles.infoTile}>
-              <div className={styles.tileLabel}>{t('connection.status')}</div>
-              <div className={styles.tileValue}>{t(`common.${auth.connectionStatus}_status`)}</div>
-              <div className={styles.tileSub}>{auth.apiBase || '-'}</div>
-            </div>
-          </div>
-        </Card>
-
-        <Card title={t('system_info.quick_links_title')}>
-          <p className={styles.sectionDescription}>{t('system_info.quick_links_desc')}</p>
-          <div className={styles.quickLinks}>
-            <a
-              href="https://github.com/router-for-me/CLIProxyAPI"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.linkCard}
-            >
-              <div className={`${styles.linkIcon} ${styles.github}`}>
-                <IconGithub size={22} />
-              </div>
-              <div className={styles.linkContent}>
-                <div className={styles.linkTitle}>
-                  {t('system_info.link_main_repo')}
-                  <IconExternalLink size={14} />
-                </div>
-                <div className={styles.linkDesc}>{t('system_info.link_main_repo_desc')}</div>
-              </div>
-            </a>
-
-            <a
-              href="https://github.com/router-for-me/Cli-Proxy-API-Management-Center"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.linkCard}
-            >
-              <div className={`${styles.linkIcon} ${styles.github}`}>
-                <IconCode size={22} />
-              </div>
-              <div className={styles.linkContent}>
-                <div className={styles.linkTitle}>
-                  {t('system_info.link_webui_repo')}
-                  <IconExternalLink size={14} />
-                </div>
-                <div className={styles.linkDesc}>{t('system_info.link_webui_repo_desc')}</div>
-              </div>
-            </a>
-
-            <a
-              href="https://help.router-for.me/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.linkCard}
-            >
-              <div className={`${styles.linkIcon} ${styles.docs}`}>
-                <IconBookOpen size={22} />
-              </div>
-              <div className={styles.linkContent}>
-                <div className={styles.linkTitle}>
-                  {t('system_info.link_docs')}
-                  <IconExternalLink size={14} />
-                </div>
-                <div className={styles.linkDesc}>{t('system_info.link_docs_desc')}</div>
-              </div>
-            </a>
-          </div>
-        </Card>
-
-        <Card
-          title={t('system_info.models_title')}
-          extra={
+            <span className={styles.rowValue}>{apiVersion}</span>
             <Button
+              type="button"
               variant="secondary"
               size="sm"
-              onClick={() => fetchModels({ forceRefresh: true })}
-              loading={modelsLoading}
+              onClick={() => void handleVersionCheck()}
+              loading={checkingVersion}
+              title={t('system_info.version_check_button')}
             >
-              {t('common.refresh')}
+              {t('system_info.version_check_button')}
             </Button>
-          }
-        >
-          <p className={styles.sectionDescription}>{t('system_info.models_desc')}</p>
-          {modelStatus && (
-            <div className={`status-badge ${modelStatus.type}`}>{modelStatus.message}</div>
-          )}
-          {modelsError && <div className="error-box">{modelsError}</div>}
-          {modelsLoading ? (
-            <div className="hint">{t('common.loading')}</div>
-          ) : models.length === 0 ? (
-            <div className="hint">{t('system_info.models_empty')}</div>
-          ) : (
-            <div className="item-list">
-              {groupedModels.map((group) => {
-                const iconSrc = getIconForCategory(group.id);
-                return (
-                  <div key={group.id} className="item-row">
-                    <div className="item-meta">
-                      <div className={styles.groupTitle}>
-                        {iconSrc && <img src={iconSrc} alt="" className={styles.groupIcon} />}
-                        <span className="item-title">{group.label}</span>
-                      </div>
-                      <div className="item-subtitle">
-                        {t('system_info.models_count', { count: group.items.length })}
-                      </div>
-                    </div>
-                    <div className={styles.modelTags}>
-                      {group.items.map((model) => (
-                        <span
-                          key={`${model.name}-${model.alias ?? 'default'}`}
-                          className={styles.modelTag}
-                          title={model.description || ''}
-                        >
-                          <span className={styles.modelName}>{model.name}</span>
-                          {model.alias && <span className={styles.modelAlias}>{model.alias}</span>}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+          </div>
+          <div className={styles.row}>
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('footer.build_date')}</div>
             </div>
-          )}
-        </Card>
+            <span className={styles.rowValue}>{buildTime}</span>
+          </div>
+          <div className={styles.row}>
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('connection.status')}</div>
+              <div className={`${styles.rowDesc} ${styles.mono}`}>{auth.apiBase || '-'}</div>
+            </div>
+            <span className={styles.statusValue}>
+              <span className={`${styles.dot} ${statusTone}`} aria-hidden="true" />
+              {t(`common.${auth.connectionStatus}_status`)}
+            </span>
+          </div>
+        </div>
+      </section>
 
-        <Card title={t('system_info.clear_login_title')}>
-          <p className={styles.sectionDescription}>{t('system_info.clear_login_desc')}</p>
-          <div className={styles.clearLoginActions}>
-            <Button variant="danger" onClick={handleClearLoginStorage}>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t('system_info.quick_links_title')}</h2>
+        <p className={styles.sectionDescription}>{t('system_info.quick_links_desc')}</p>
+        <div className={styles.panel}>
+          <a
+            href="https://github.com/router-for-me/CLIProxyAPI"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${styles.row} ${styles.linkRow}`}
+          >
+            <span className={styles.rowIcon}>
+              <IconGithub size={16} />
+            </span>
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('system_info.link_main_repo')}</div>
+              <div className={styles.rowDesc}>{t('system_info.link_main_repo_desc')}</div>
+            </div>
+            <IconExternalLink size={14} className={styles.rowChevron} />
+          </a>
+          <a
+            href="https://github.com/router-for-me/Cli-Proxy-API-Management-Center"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${styles.row} ${styles.linkRow}`}
+          >
+            <span className={styles.rowIcon}>
+              <IconCode size={16} />
+            </span>
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('system_info.link_webui_repo')}</div>
+              <div className={styles.rowDesc}>{t('system_info.link_webui_repo_desc')}</div>
+            </div>
+            <IconExternalLink size={14} className={styles.rowChevron} />
+          </a>
+          <a
+            href="https://help.router-for.me/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${styles.row} ${styles.linkRow}`}
+          >
+            <span className={styles.rowIcon}>
+              <IconBookOpen size={16} />
+            </span>
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('system_info.link_docs')}</div>
+              <div className={styles.rowDesc}>{t('system_info.link_docs_desc')}</div>
+            </div>
+            <IconExternalLink size={14} className={styles.rowChevron} />
+          </a>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHead}>
+          <div>
+            <h2 className={styles.sectionTitle}>{t('system_info.models_title')}</h2>
+            <p className={styles.sectionDescription}>{t('system_info.models_desc')}</p>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => fetchModels({ forceRefresh: true })}
+            loading={modelsLoading}
+          >
+            {t('common.refresh')}
+          </Button>
+        </div>
+        {modelStatus && modelStatus.type !== 'success' && (
+          <div className={`${styles.notice} ${styles[`notice_${modelStatus.type}`] ?? ''}`}>
+            {modelStatus.message}
+          </div>
+        )}
+        {modelsError && (
+          <div className={`${styles.notice} ${styles.notice_error}`}>{modelsError}</div>
+        )}
+        <div className={styles.panel}>
+          {modelsLoading ? (
+            <div className={styles.emptyRow}>{t('common.loading')}</div>
+          ) : models.length === 0 ? (
+            <div className={styles.emptyRow}>{t('system_info.models_empty')}</div>
+          ) : (
+            groupedModels.map((group) => {
+              const iconSrc = getIconForCategory(group.id);
+              return (
+                <div key={group.id} className={`${styles.row} ${styles.modelRow}`}>
+                  <div className={styles.modelGroup}>
+                    {iconSrc ? (
+                      <img src={iconSrc} alt="" className={styles.groupIcon} />
+                    ) : (
+                      <span className={styles.groupIcon} />
+                    )}
+                    <span className={styles.rowLabel}>{group.label}</span>
+                    <span className={styles.count}>{group.items.length}</span>
+                  </div>
+                  <div className={styles.modelTags}>
+                    {group.items.map((model) => (
+                      <span
+                        key={`${model.name}-${model.alias ?? 'default'}`}
+                        className={styles.modelTag}
+                        title={model.description || ''}
+                      >
+                        <span className={styles.modelName}>{model.name}</span>
+                        {model.alias && <span className={styles.modelAlias}>{model.alias}</span>}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.panel}>
+          <div className={styles.row}>
+            <div className={styles.rowText}>
+              <div className={styles.rowLabel}>{t('system_info.clear_login_title')}</div>
+              <div className={styles.rowDesc}>{t('system_info.clear_login_desc')}</div>
+            </div>
+            <Button variant="danger" size="sm" onClick={handleClearLoginStorage}>
               {t('system_info.clear_login_button')}
             </Button>
           </div>
-        </Card>
-      </div>
+        </div>
+      </section>
 
       <Modal
         open={requestLogModalOpen}

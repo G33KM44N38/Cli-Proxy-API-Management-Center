@@ -60,11 +60,11 @@ export function ConfigHeader({
         {extraActions}
         <button
           type="button"
-          className={styles.ghostAction}
+          className={`btn btn-secondary btn-sm ${styles.ghostAction}`}
           onClick={onReload}
           disabled={reloadDisabled}
         >
-          <IconRefreshCw size={14} className={reloading ? styles.spinning : undefined} />
+          <IconRefreshCw size={13} className={reloading ? styles.spinning : undefined} />
           {t('config_management.reload')}
         </button>
       </div>

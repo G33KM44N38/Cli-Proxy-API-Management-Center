@@ -52,12 +52,15 @@ export function ConfigTabs({
     const count = CONFIG_TAB_IDS.length;
     const currentIndex = CONFIG_TAB_IDS.indexOf(active);
     let nextIndex = -1;
-    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % count;
-    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + count) % count;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
+      nextIndex = (currentIndex + 1) % count;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+      nextIndex = (currentIndex - 1 + count) % count;
     else if (event.key === 'Home') nextIndex = 0;
     else if (event.key === 'End') nextIndex = count - 1;
     if (nextIndex < 0) return;
     event.preventDefault();
+    event.stopPropagation();
     const nextId = CONFIG_TAB_IDS[nextIndex];
     onChange(nextId);
     buttonRefs.current[nextId]?.focus();
@@ -67,6 +70,7 @@ export function ConfigTabs({
     <div
       className={styles.tabs}
       role="tablist"
+      aria-orientation="vertical"
       aria-label={t('config_management.title')}
       ref={listRef}
     >
@@ -102,7 +106,7 @@ export function ConfigTabs({
             onClick={() => onChange(id)}
             onKeyDown={handleKeyDown}
           >
-            <Icon size={15} className={styles.tabGlyph} />
+            <Icon size={14} className={styles.tabGlyph} />
             <span className={styles.tabLabel}>{tabLabel}</span>
             {errorCount > 0 ? (
               <span className={styles.tabBadge} aria-hidden="true">
