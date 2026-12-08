@@ -31,6 +31,16 @@ let restoreSessionPromise: Promise<boolean> | null = null;
 let authAttempt = 0;
 const legacyCredentialKeys = ['apiBase', 'apiUrl', 'managementKey'];
 
+/**
+ * A deployment may inject `window.__CPA_MANAGEMENT_KEY__` into management.html so the
+ * panel signs in without a prompt (used on private networks such as a tailnet).
+ */
+const readInjectedKey = (): string => {
+  if (typeof window === 'undefined') return '';
+  const value = (window as Window & { __CPA_MANAGEMENT_KEY__?: unknown }).__CPA_MANAGEMENT_KEY__;
+  return typeof value === 'string' ? value.trim() : '';
+};
+
 const removeLegacyCredentials = () => {
   legacyCredentialKeys.forEach((key) => obfuscatedStorage.removeItem(key));
 };
@@ -64,7 +74,8 @@ export const useAuthStore = create<AuthStoreState>()(
           const resolvedBase = normalizeApiBase(
             apiBase || (!hasSavedAuth && legacyBase) || detectApiBaseFromLocation()
           );
-          const resolvedKey = managementKey || (!hasSavedAuth && legacyKey) || '';
+          const injectedKey = readInjectedKey();
+          const resolvedKey = injectedKey || managementKey || (!hasSavedAuth && legacyKey) || '';
           const resolvedRememberPassword =
             rememberPassword || (!hasSavedAuth && Boolean(legacyKey));
 
@@ -76,7 +87,7 @@ export const useAuthStore = create<AuthStoreState>()(
           removeLegacyCredentials();
           apiClient.setConfig({ apiBase: resolvedBase, managementKey: resolvedKey });
 
-          if (wasLoggedIn && resolvedBase && resolvedKey) {
+          if ((wasLoggedIn || injectedKey) && resolvedBase && resolvedKey) {
             try {
               await get().login({
                 apiBase: resolvedBase,

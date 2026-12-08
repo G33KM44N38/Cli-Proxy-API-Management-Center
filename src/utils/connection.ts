@@ -1,13 +1,21 @@
 import { DEFAULT_API_PORT, MANAGEMENT_API_PREFIX } from './constants';
 
-const isLoopback = (base: string): boolean => {
+// Tailscale traffic is already encrypted by WireGuard, so plaintext HTTP stays private.
+const isTailnet = (hostname: string): boolean => {
+  if (/\.ts\.net\.?$/i.test(hostname)) return true;
+  const second = Number(/^100\.(\d+)\.\d+\.\d+$/.exec(hostname)?.[1] ?? -1);
+  return second >= 64 && second <= 127;
+};
+
+const allowsPlaintext = (base: string): boolean => {
   try {
     const { hostname } = new URL(base);
     return (
       hostname === 'localhost' ||
       hostname === 'localhost.' ||
       hostname === '[::1]' ||
-      /^127\.\d+\.\d+\.\d+$/.test(hostname)
+      /^127\.\d+\.\d+\.\d+$/.test(hostname) ||
+      isTailnet(hostname)
     );
   } catch {
     return false;
@@ -23,7 +31,7 @@ export const normalizeApiBase = (input: string): string => {
     base = `http://${base}`;
   }
   // Management keys must not travel over plaintext connections to remote hosts.
-  if (!isLoopback(base)) {
+  if (!allowsPlaintext(base)) {
     base = base.replace(/^http:/i, 'https:');
   }
   return base;
