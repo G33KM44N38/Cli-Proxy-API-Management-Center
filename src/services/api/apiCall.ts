@@ -76,22 +76,72 @@ export const getApiCallErrorMessage = (result: ApiCallResult): string => {
   return message || 'Request failed';
 };
 
-export const apiCallApi = {
-  request: async (payload: ApiCallRequest, config?: AxiosRequestConfig): Promise<ApiCallResult> => {
-    const response = await apiClient.post<Record<string, unknown>>(
-      '/requests/api-call',
-      payload,
-      config
-    );
-    const statusCode = Number(response?.status_code ?? 0);
-    const header = (response?.header ?? {}) as Record<string, string[]>;
-    const { bodyText, body } = normalizeBody(response?.body);
+/**
+ * Anthropic's OAuth account endpoints (usage, profile) rate limit after about three calls
+ * in quick succession and then refuse every call for a few minutes. Several cards and pages
+ * read them for the same account, so GET reads are shared: concurrent calls reuse one
+ * request, a success is reused briefly, and a 429 blocks further calls until it expires.
+ */
+const SHARED_READ_HOST = 'https://api.anthropic.com/api/oauth/';
+const SHARED_READ_TTL_MS = 60_000;
+const RATE_LIMIT_FALLBACK_MS = 180_000;
 
-    return {
-      statusCode,
-      header,
-      bodyText,
-      body,
-    };
+type SharedRead = { promise: Promise<ApiCallResult>; expiresAt: number };
+const sharedReads = new Map<string, SharedRead>();
+
+const retryAfterMs = (result: ApiCallResult): number => {
+  const value = Number(result.header?.['Retry-After']?.[0] ?? result.header?.['retry-after']?.[0]);
+  return Number.isFinite(value) && value > 0 ? value * 1000 : RATE_LIMIT_FALLBACK_MS;
+};
+
+const sharedReadKey = (payload: ApiCallRequest): string | null =>
+  payload.method.toUpperCase() === 'GET' && payload.url.startsWith(SHARED_READ_HOST)
+    ? JSON.stringify([payload.authIndex ?? '', payload.url])
+    : null;
+
+/** Test hook: forget shared reads between cases. */
+export const clearSharedApiReads = () => sharedReads.clear();
+
+const sendApiCall = async (
+  payload: ApiCallRequest,
+  config?: AxiosRequestConfig
+): Promise<ApiCallResult> => {
+  const response = await apiClient.post<Record<string, unknown>>(
+    '/requests/api-call',
+    payload,
+    config
+  );
+  const statusCode = Number(response?.status_code ?? 0);
+  const header = (response?.header ?? {}) as Record<string, string[]>;
+  const { bodyText, body } = normalizeBody(response?.body);
+
+  return {
+    statusCode,
+    header,
+    bodyText,
+    body,
+  };
+};
+
+export const apiCallApi = {
+  request: (payload: ApiCallRequest, config?: AxiosRequestConfig): Promise<ApiCallResult> => {
+    const key = sharedReadKey(payload);
+    if (!key) return sendApiCall(payload, config);
+    const now = Date.now();
+    const cached = sharedReads.get(key);
+    if (cached && cached.expiresAt > now) return cached.promise;
+
+    const entry: SharedRead = { promise: sendApiCall(payload, config), expiresAt: Infinity };
+    sharedReads.set(key, entry);
+    entry.promise.then(
+      (result) => {
+        if (result.statusCode === 429) entry.expiresAt = Date.now() + retryAfterMs(result);
+        else if (result.statusCode >= 200 && result.statusCode < 300)
+          entry.expiresAt = Date.now() + SHARED_READ_TTL_MS;
+        else sharedReads.delete(key);
+      },
+      () => sharedReads.delete(key)
+    );
+    return entry.promise;
   },
 };
