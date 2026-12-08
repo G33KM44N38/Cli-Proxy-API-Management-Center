@@ -71,10 +71,13 @@ export const useAuthStore = create<AuthStoreState>()(
           const legacyKey = obfuscatedStorage.getItem<string>('managementKey');
 
           const { apiBase, managementKey, rememberPassword } = get();
-          const resolvedBase = normalizeApiBase(
-            apiBase || (!hasSavedAuth && legacyBase) || detectApiBaseFromLocation()
-          );
           const injectedKey = readInjectedKey();
+          // An injected key belongs to the server that served this page; ignore stale saved bases.
+          const resolvedBase = injectedKey
+            ? detectApiBaseFromLocation()
+            : normalizeApiBase(
+                apiBase || (!hasSavedAuth && legacyBase) || detectApiBaseFromLocation()
+              );
           const resolvedKey = injectedKey || managementKey || (!hasSavedAuth && legacyKey) || '';
           const resolvedRememberPassword =
             rememberPassword || (!hasSavedAuth && Boolean(legacyKey));
